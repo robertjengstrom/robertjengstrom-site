@@ -60,6 +60,8 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--spruce);color:var(--spruce)}
 .btn.fill{background:var(--spruce-bg);border-color:var(--spruce-bg);color:var(--on)}
 .btn:hover{filter:brightness(1.08)}
+.me{display:flex;align-items:center;gap:12px;flex-basis:100%;justify-content:flex-end;margin-bottom:6px}.me img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 15%;border:2px solid var(--rule)}.me span{font-size:14px;color:var(--soft);line-height:1.3}.me b{display:block;color:var(--ink);font-size:16px}
+@media(max-width:860px){.me{justify-content:flex-start}}
 .model{margin-top:clamp(28px,3.5vw,44px);background:var(--panel);border-block:1px solid var(--rule)}
 .model .wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;padding-block:28px}
 .fig{position:relative;min-height:440px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -76,7 +78,7 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
     <h1>I build the data models, and the AI that reads them.</h1>
     <div class="lede">
       <p>I'm a senior analytics engineer in Colorado Springs. My day job is Power BI, Microsoft Fabric and Snowflake. More and more of it is putting AI on top of that data: Fabric data agents, Claude and custom apps that answer questions a dashboard can't.</p>
-      <div class="cta"><a class="btn fill" href="#projects">See what I've built</a><a class="btn" href="#contact">Get in touch</a></div>
+      <div class="cta"><div class="me"><img src="assets/robert.jpg" width="400" height="520" alt="Illustrated portrait of Robert Engstrom"><span><b>Robert Engstrom</b>Senior analytics &amp; AI engineer</span></div><a class="btn fill" href="#projects">See what I've built</a><a class="btn" href="#contact">Get in touch</a></div>
     </div>
   </div>
   <div class="model" aria-label="Diagram of a semantic model with an AI agent">
@@ -163,35 +165,50 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 
 <style>
 #projects{background:var(--panel);border-block:1px solid var(--rule)}
-.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px)}
-.card{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:clamp(22px,2.6vw,32px);display:flex;flex-direction:column;gap:12px}
-.card .name{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.card h3{font-size:clamp(28px,3vw,36px)}
-.card .url{font-size:15px;font-weight:600;white-space:nowrap}
-.card .what{font-size:18px;font-weight:600;margin:0}
-.card p{margin:0;color:var(--soft)}
-.card .tools{margin-top:auto;padding-top:6px}
-.card .tools li{background:var(--panel)}
-.more{margin-top:clamp(36px,5vw,56px)}
-.more h3{font-size:26px;margin-bottom:6px}.more>p{margin:0 0 18px;color:var(--soft)}
-.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,4vw,56px);border-top:1px solid var(--rule)}
-.row{padding:18px 0;border-bottom:1px solid var(--rule)}
-.row .name{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
-.row b{font-size:18px}.row a{font-size:15px;font-weight:600}.row p{margin:4px 0 0;color:var(--soft);font-size:16px}
-.row small{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
-@media(max-width:820px){.feat,.list{grid-template-columns:1fr}}
+.show{position:relative;margin-bottom:clamp(56px,7vw,96px)}
+.show .art{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;object-position:center 40%;border-radius:16px}
+.shot{position:absolute;right:clamp(12px,3vw,40px);bottom:clamp(-48px,-4vw,-24px);width:min(46%,520px);border-radius:10px;overflow:hidden;background:#141210;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px -18px rgba(0,0,0,.55)}
+.shot .bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:#211d1a}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#4a433d}
+.shot .bar span{margin-left:8px;font-size:12px;color:#b9aea4}
+.shot img{display:block;width:100%;height:auto}
+.story{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.story h3{font-size:clamp(30px,3.4vw,42px);margin-bottom:12px}
+.story .what{font-size:20px;font-weight:600;margin:0 0 14px}
+.story p{margin:0 0 14px;color:var(--soft);max-width:60ch}
+.built{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.built li{padding:12px 0;border-bottom:1px solid var(--rule);color:var(--soft)}
+.built b{display:block;color:var(--ink);font-weight:600}
+.story .tools{margin-top:18px}.story .tools li{background:var(--bg)}
+.story .btn{margin-top:8px}
+@media(max-width:820px){.story{grid-template-columns:1fr}.show .art{aspect-ratio:4/3}.shot{position:relative;right:auto;bottom:auto;width:88%;margin:-56px auto 0}.show{margin-bottom:36px}}
 </style>
 <section class="band" id="projects">
   <div class="wrap">
     <div class="head">
-      <h2>Things I've built on my own time</h2>
-      <p>Full products I've designed and built from scratch, usually with Claude Code: databases, auth, APIs and AI features, deployed and used by real people. Several started as problems in my own life.</p>
+      <h2>Something I built on my own time</h2>
+      <p>Outside of work I build full products end to end with Claude Code: database, auth, APIs, AI features and deployment. Settle is the one I'm proudest of.</p>
     </div>
-    <div class="feat" id="feat"></div>
-    <div class="more">
-      <h3>Smaller builds and prototypes</h3>
-      <p>Earlier products and prototypes, some built in Next.js and some in n8n, that taught me what each tool is good at.</p>
-      <div class="list" id="list"></div>
+    <figure class="show" style="margin-inline:0;margin-top:0">
+      <img class="art" src="assets/settle-hero.webp" width="1600" height="900" alt="Illustration of a couple on a velvet sofa watching a mountain scene on a cinema screen, from Settle's About page">
+      <div class="shot" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>settletonight.com</span></div><img src="assets/settle-ui.jpg" width="646" height="500" alt=""></div>
+    </figure>
+    <div class="story">
+      <div>
+        <h3>Settle</h3>
+        <p class="what">One good thing to watch tonight, on the services you already pay for.</p>
+        <p>My wife and I kept spending more time picking something than watching it. Settle fixes that. You add the streaming services you have, say who's watching (just you, the two of you or the whole family), and it picks one title that's new, popular and that you haven't seen. It's free, with no ads.</p>
+        <p>It also covers kids' titles by age, what's coming soon, and when rent-only movies will reach a service you have.</p>
+        <a class="btn fill" href="https://settletonight.com">Visit settletonight.com</a>
+      </div>
+      <div>
+        <ul class="built">
+          <li><b>Live catalog</b>Titles, artwork and where-to-watch data come from the TMDB API and refresh on their own.</li>
+          <li><b>Accounts and preferences</b>Sign-in, saved services and watched titles are stored in Supabase.</li>
+          <li><b>Built and shipped with Claude Code</b>From an empty repo to a live, installable web app: design, data, auth and deployment on Vercel.</li>
+        </ul>
+        <ul class="tools"><li>Next.js 16</li><li>TypeScript</li><li>Supabase</li><li>TMDB API</li><li>Vercel</li><li>Claude Code</li></ul>
+      </div>
     </div>
   </div>
 </section>
@@ -199,6 +216,7 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 <style>
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,64px)}
 .about h2{font-size:clamp(30px,3.8vw,46px)}
+.portrait{display:block;width:min(240px,60%);height:auto;margin-top:24px;border-radius:14px;border:1px solid var(--rule)}
 .about .txt p{margin:0 0 16px;max-width:62ch}
 .facts{margin:24px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--rule);padding-top:20px}
 .facts dt{font-size:14px;color:var(--soft)}.facts dd{margin:2px 0 0;font-weight:600}
@@ -206,7 +224,7 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 </style>
 <section class="band" id="about">
   <div class="wrap about">
-    <h2>A bit about me</h2>
+    <div><h2>A bit about me</h2><img class="portrait" src="assets/robert.jpg" width="400" height="520" alt="Illustrated portrait of Robert Engstrom"></div>
     <div class="txt">
       <p>I came to data from business. Before analytics, I spent more than ten years running the US arm of a Swedish import company. We sold to IKEA and retailers across the US and Canada, and I handled importing, warehousing, distribution and sales. That's why I start every project by asking what decision it's supposed to help someone make.</p>
       <p>Since then I've worked as a BI developer and analytics engineer. Today I sit where data engineering, reporting and AI meet. The tools have changed fast, and I build things on my own time so I'm ahead of them, not catching up.</p>
@@ -235,11 +253,11 @@ footer{padding:28px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex
     <h2>Hiring for data and AI work?</h2>
     <p>I'm open to full-time roles, contract work and consulting. Send a note about what you're working on and I'll reply with my resume.</p>
     <div class="links">
-      <a class="primary" href="mailto:hello@robertjengstrom.com?subject=Hello%20Robert">Email me</a>
+      <a class="primary" href="mailto:robert.j.engstrom@outlook.com?subject=Hello%20Robert">Email me</a>
       <a href="https://www.linkedin.com/in/robertjengstrom/">LinkedIn</a>
       <a href="https://github.com/robertjengstrom">GitHub</a>
     </div>
-    <span class="addr">hello@robertjengstrom.com</span>
+    <span class="addr">robert.j.engstrom@outlook.com</span>
   </div>
 </section>
 </main>
@@ -248,27 +266,6 @@ footer{padding:28px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const featured=[
- {n:'Settle',u:'https://settletonight.com',ul:'settletonight.com',w:'What to watch tonight, and where it streams.',
-  d:'A guide to the best TV and movies right now, filterable by the streaming services you have. It has a kids section sorted by age and shows when movies that are rent-only will reach streaming. The catalog updates itself from the TMDB API.',
-  t:['Next.js','Vercel','TMDB API','Supabase']},
- {n:"Watt's Up",u:'',ul:'Private app, demo on request',w:'Mountain bike training analytics on top of Strava.',
-  d:'Classifies every ride by heart rate against threshold, tracks pace against a race-aware training plan, and writes a weekly recap with Claude. I use it every day, which is how most of its bugs get found. It has nearly 400 automated tests.',
-  t:['Next.js 15','Supabase','Strava API','Anthropic API','Vercel']},
- {n:'SummitView',u:'https://summitview.app',ul:'summitview.app',w:'Monitoring and governance for Power BI tenants.',
-  d:'A SaaS product for Power BI admins that tracks refresh performance down to individual tables and flags governance gaps like missing owners or lifecycle status. Its demo tenant has 14 reports across six workspaces with gaps planted on purpose.',
-  t:['Power BI REST APIs','SaaS','Governance']},
- {n:'BrightYears',u:'https://brightyears.family',ul:'brightyears.family',w:'Child development insights for parents and grandparents.',
-  d:"Personalized, age-specific guidance on what a child is going through right now, with an AI you can ask questions and a way to keep grandparents involved. I built it for my own family of three kids.",
-  t:['Next.js','TypeScript','Supabase','Claude API','Vercel']}
-];
-const more=[
- {n:'BI Blueprint',u:'https://biblueprint.com',ul:'biblueprint.com',d:'Power BI design systems and templates, with free theme, icon and palette generators.',t:'Next.js, Lemon Squeezy, Resend'},
- {n:'Headroom',u:'',ul:'',d:'Capacity forecasting for data center operators: runway in months, constraint timelines and investment options.',t:'React, Supabase, Vercel'},
- {n:'DealScope AI',u:'https://dealscopeai.com',ul:'dealscopeai.com',d:'Paste a Zillow link and get cash flow, cap rate and an AI buy, hold or pass verdict.',t:'n8n, RapidAPI, OpenAI'}
-];
-document.getElementById('feat').innerHTML=featured.map(p=>`<article class="card"><div class="name"><h3>${esc(p.n)}</h3>${p.u?`<a class="url" href="${esc(p.u)}">${esc(p.ul)}</a>`:`<span class="url" style="color:var(--soft);font-weight:500">${esc(p.ul)}</span>`}</div><p class="what">${esc(p.w)}</p><p>${esc(p.d)}</p><ul class="tools">${p.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('');
-document.getElementById('list').innerHTML=more.map(p=>`<div class="row"><div class="name"><b>${esc(p.n)}</b>${p.u?`<a href="${esc(p.u)}">${esc(p.ul)}</a>`:''}</div><p>${esc(p.d)}</p><small>${esc(p.t)}</small></div>`).join('');
 
 /* Power BI report viewer */
 const PB='https://app.powerbi.com/view?r=';
