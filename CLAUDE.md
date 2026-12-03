@@ -14,11 +14,11 @@ Each section has its own `<style>` block right before its markup:
 2. Hero + model-view diagram (SVG drawn by JS in `#fig`, data in `T` and `E`)
 3. `#work`: what Robert does at work (four areas)
 4. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
-5. `#projects`: featured projects (`featured` array) and smaller builds (`more` array)
-6. `#about`
-7. `#contact`
+5. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), written in HTML. More projects may be added later.
+6. `#about` (headshot `assets/robert.jpg`, a cartoon placeholder)
+7. `#contact` (robert.j.engstrom@outlook.com)
 
-Project and report content lives in the JS arrays near the bottom. Edit those arrays, not the HTML, to add or change projects.
+Power BI report data lives in the `reports` JS array near the bottom.
 
 ## Conventions
 - Colors are CSS variables in `:root` using `light-dark()`. The page supports light and dark.
