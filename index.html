@@ -10,7 +10,7 @@
 <meta property="og:description" content="Semantic models, Fabric, Snowflake, and the AI that reads them.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://robertjengstrom.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5c4d'/%3E%3Cpath d='M8 22 14 12l4 6 3-4 4 8z' fill='%23e3a92b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231d5c4d'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23ffffff'%3ERE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,14 +39,13 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
-.brand{font:600 17px "Hanken Grotesk",sans-serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
-.brand svg{width:28px;height:28px}
+.brand{font:400 22px/1 "Libre Caslon Text",Georgia,serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em;padding:10px 0;white-space:nowrap}
 .nav{display:flex;gap:4px;flex-wrap:wrap}.nav a{color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:8px}
 .nav a:hover{color:var(--ink);background:var(--panel)}
-@media(max-width:560px){.top .wrap{flex-wrap:nowrap;gap:8px}.nav{flex-wrap:nowrap;overflow-x:auto;gap:0}.nav a{padding:10px 6px;font-size:14px;flex:none}.brand span{display:none}}
+@media(max-width:560px){.top .wrap{flex-wrap:nowrap;gap:8px}.nav{flex-wrap:nowrap;overflow-x:auto;gap:0}.nav a{padding:10px 6px;font-size:14px;flex:none}.brand{font-size:18px}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Robert Engstrom, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1d5c4d"/><path d="M8 22 14 12l4 6 3-4 4 8z" fill="#e3a92b"/></svg><span>Robert Engstrom</span></a>
+  <a class="brand" href="#top">Robert Engstrom</a>
   <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#reports">Reports</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </div></header>
 
@@ -142,12 +141,14 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--soft);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--spruce-bg);border-color:var(--spruce-bg);color:var(--on)}
-.viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,3vw,40px);align-items:start}
-.frame{aspect-ratio:16/9.6;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel)}
-.frame iframe{width:100%;height:100%;border:0;display:block}
-.about-r h3{font-size:26px;margin-bottom:10px}.about-r p{margin:0 0 12px;color:var(--soft)}.about-r b{color:var(--ink);font-weight:600}
-.about-r a{font-weight:600}
-@media(max-width:900px){.viewer{grid-template-columns:1fr}.frame{aspect-ratio:4/3.2}}
+.viewer{display:flex;flex-direction:column-reverse;gap:18px}
+.frame{position:relative;aspect-ratio:16/9.4;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel)}
+.frame .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px}
+.frame iframe{position:relative;width:100%;height:100%;border:0;display:block;background:transparent}
+.about-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start}
+.about-r p{margin:0;color:var(--soft)}.about-r b{display:block;color:var(--ink);font-weight:600}
+.about-r a{font-weight:600;white-space:nowrap}
+@media(max-width:900px){.about-r{grid-template-columns:1fr}.frame{aspect-ratio:4/3.4}}
 </style>
 <section class="band" id="reports">
   <div class="wrap">
@@ -157,7 +158,7 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
     </div>
     <div class="tabs" role="tablist" aria-label="Power BI reports" id="tabs"></div>
     <div class="viewer">
-      <div class="frame"><iframe id="pbi" title="Power BI report" loading="lazy" allowfullscreen></iframe></div>
+      <div class="frame"><div class="wait">Loading the report from Power BI…</div><iframe id="pbi" title="Power BI report" loading="lazy" allowfullscreen></iframe></div>
       <div class="about-r" id="rinfo" aria-live="polite"></div>
     </div>
   </div>
@@ -285,7 +286,7 @@ function pick(i,focus){
  const r=reports[i];
  tabs.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;if(j===i&&focus)b.focus();});
  pbi.src=r.u;pbi.title=r.n+' Power BI report';
- rinfo.innerHTML=`<h3>${esc(r.n)}</h3><p><b>The question:</b> ${esc(r.q)}</p><p><b>How it's built:</b> ${esc(r.a)}</p><p><a href="${esc(r.u)}">Open full screen</a></p>`;
+ rinfo.innerHTML=`<p><b>The question</b>${esc(r.q)}</p><p><b>How it's built</b>${esc(r.a)}</p><a href="${esc(r.u)}">Open full screen</a>`;
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1));});
 tabs.addEventListener('keydown',e=>{const cur=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');
