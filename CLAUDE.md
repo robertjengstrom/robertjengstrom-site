@@ -12,7 +12,7 @@ Robert Engstrom's personal portfolio site, used for job applications (analytics 
 Each section has its own `<style>` block right before its markup:
 1. Header/nav
 2. Hero: full-bleed illustration (`assets/hero.webp`, `hero-sm.webp`; made in ChatGPT) with a gold line chart traced along the ridgeline in an SVG that uses the image's own 1536x1024 coordinates (`preserveAspectRatio="xMidYMid slice"` matches the image's `object-fit:cover`). Ridge labels are the `N` array. If the image changes, re-trace the ridge points.
-3. Model-view diagram section (SVG drawn by JS in `#fig`, data in `T` and `E`)
+3. `#flow`: interactive "raw data to plain-English answer" demo. Stages are the `ST` array, connectors `W` (SVG wires drawn from element positions), sample questions `Q` (scripted DAX, result rows and answer; labelled as sample data). Auto-runs the first question when scrolled into view.
 4. `#work`: what Robert does at work (four areas)
 5. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
 6. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), written in HTML. More projects may be added later.

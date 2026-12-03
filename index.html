@@ -81,16 +81,6 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
  .ridge{stroke-width:9}.node circle.i{r:16px;stroke-width:7px}.node circle.o{r:32px}
  .hero h1{font-size:clamp(34px,9vw,44px)}
 }
-.model{background:var(--panel);border-bottom:1px solid var(--rule)}
-.model .wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;padding-block:clamp(36px,5vw,64px)}
-.fig{position:relative;min-height:440px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{align-self:center;font-size:15px;color:var(--soft)}
-.legend h2{font-size:clamp(26px,2.6vw,32px);color:var(--ink);margin-bottom:12px}
-.legend p{margin:0 0 12px}
-.legend .k{display:flex;gap:10px;align-items:center;margin:6px 0}.legend .k i{width:28px;height:0;border-top:2px solid var(--gold);flex:none}.legend .k i.d{border-top:2px dashed var(--spruce)}
-@media(max-width:860px){.model .wrap{grid-template-columns:1fr}.fig{min-height:520px}}
-@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
-.edge{animation:draw 1.2s ease-out .3s both}
 </style>
 <section class="hero" aria-label="Introduction">
   <div class="scene">
@@ -110,17 +100,63 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
   </div>
 </section>
 
-<section aria-label="Diagram of a semantic model with an AI agent">
-  <div class="model">
-    <div class="wrap">
-      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Date, Customer and Product tables each relate one-to-many to a Sales fact table. A Fabric data agent and Claude read the model and answer questions in plain English."></svg></div>
-      <div class="legend">
-        <h2>How my work fits together</h2>
-        <p>A clean star schema in the middle. Power BI reports on one side, and now agents on the other, asking the same model questions in plain English.</p>
-        <div class="k"><i></i>One-to-many relationship</div>
-        <div class="k"><i class="d"></i>An agent reading the model</div>
-        <p style="margin-top:12px;font-size:14px">Hover a table to trace its relationships.</p>
-      </div>
+<style>
+#flow{background:#10241f;color:#eef3ee;--c1:#16302a;--c2:#1d3b33;--line:#2f5247;--gold:#e3a92b;--glow:#ffd27a;--mut:#a9bdb4}
+#flow .head h2{color:#fff}#flow .head p{color:var(--mut)}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.qs button{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--c1);color:#eef3ee;cursor:pointer;text-align:left}
+.qs button:hover{border-color:var(--gold)}
+.qs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#16201c}
+.note{font-size:13px;color:var(--mut);margin:0 0 24px}
+.lab{display:grid;gap:clamp(20px,3vw,36px)}
+.pipe{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:24px clamp(28px,4vw,56px);align-items:center;padding:8px 0}
+.pipe>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.st{position:relative;z-index:1;grid-row:span 2;background:var(--c1);border:1.5px solid var(--line);border-radius:14px;padding:14px 14px 12px;cursor:pointer;color:inherit;font:inherit;text-align:left;transition:border-color .3s,box-shadow .3s,background .3s}
+.st:hover{border-color:#5d8273}
+.st[data-k=report],.st[data-k=agent]{grid-row:span 1;grid-column:5}
+.st b{display:block;font-size:15px;line-height:1.25;margin-bottom:4px}
+.st small{display:block;font-size:13px;line-height:1.4;color:var(--mut)}
+.st i{display:block;width:30px;height:30px;margin-bottom:10px;border-radius:8px;background:var(--c2);display:grid;place-items:center}
+.st i svg{width:18px;height:18px;stroke:var(--glow);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st.lit{border-color:var(--gold);box-shadow:0 0 0 4px rgba(227,169,43,.18),0 0 28px rgba(227,169,43,.25);background:#1c3a31}
+.st.sel{border-color:#fff}
+.wire{fill:none;stroke:var(--line);stroke-width:2}
+.wire.on{stroke:var(--gold)}
+.dot{fill:var(--glow);filter:drop-shadow(0 0 6px var(--glow))}
+.con{background:#0b1a16;border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px);min-height:300px;font-size:15px}
+.con .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+.con .info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+.dot.idle{display:none}
+.con h3{font-size:22px;color:#fff;margin-bottom:8px}
+.con p{margin:0 0 12px;color:#d6e2dc}
+.con .k{font-size:13px;color:var(--mut);margin:14px 0 4px}
+.step{opacity:.25;transition:opacity .3s;border-top:1px solid var(--line);padding:12px 0}
+.step.on{opacity:1}
+.step .k{margin:0 0 6px;display:flex;justify-content:space-between}
+.step .k em{font-style:normal;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;padding:3px 9px;border-radius:6px;background:var(--c2);color:#eef3ee}
+pre.dax{margin:0;background:#07120f;border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe8dc;white-space:pre-wrap;min-height:84px}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13px;color:#d6e2dc}
+.bar span:nth-child(2){height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar span:nth-child(2) i{display:block;height:100%;width:0;background:var(--gold);border-radius:5px;transition:width .8s cubic-bezier(.3,0,.2,1)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ans{font-size:17px;color:#fff;font-weight:600}
+.con .go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--gold);color:#16201c;font-weight:600;text-decoration:none;margin-top:6px}
+@media(max-width:900px){.con .steps,.con .info{grid-template-columns:1fr}}
+@media(max-width:760px){.pipe{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:26px 14px}.st{grid-row:auto;grid-column:span 2}.st[data-k=report]{grid-column:1}.st[data-k=agent]{grid-column:2}.st[data-k=report],.st[data-k=agent]{grid-row:auto}.bar{grid-template-columns:90px minmax(0,1fr) 50px}}
+</style>
+<section class="band" id="flow">
+  <div class="wrap">
+    <div class="head">
+      <h2>From raw data to a plain-English answer</h2>
+      <p>This is the path I build at work, end to end. Ask one of the questions below and watch it travel through the stack, or click any stage to see what happens there and what my part is.</p>
+    </div>
+    <div class="qs" id="qs" role="group" aria-label="Sample questions"></div>
+    <p class="note">Sample questions on sample data, to show how the pieces fit together.</p>
+    <div class="lab">
+      <div class="pipe" id="pipe"><svg id="wires" aria-hidden="true"></svg></div>
+      <div class="con" id="con" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -329,65 +365,113 @@ tabs.addEventListener('keydown',e=>{const cur=[...tabs.children].findIndex(b=>b.
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pick((cur+(e.key==='ArrowRight'?1:-1)+reports.length)%reports.length,true);}});
 pick(0);
 
-/* Model view diagram */
-const svg=document.getElementById('svg'),fig=document.getElementById('fig');
-const T={
- date:{n:'Date',f:['Date','Month','Fiscal year']},
- cust:{n:'Customer',f:['CustomerKey','Region','Segment']},
- prod:{n:'Product',f:['ProductKey','Category','Brand']},
- sales:{n:'Sales',f:['DateKey','CustomerKey','ProductKey','Revenue','Margin %'],fact:true},
- agent:{n:'Fabric data agent',f:['Reads the model','Answers in plain English'],ai:true},
- claude:{n:'Claude via MCP',f:['Writes DAX','Explains the numbers'],ai:true}
+/* Interactive data flow */
+const ICO={
+ src:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ pipe:'<path d="M3 7h10a4 4 0 0 1 4 4v6"/><path d="M14 14l3 3 3-3"/><circle cx="5" cy="7" r="2"/>',
+ lake:'<path d="M3 15c2 0 2-2 4.5-2S10 15 12 15s2-2 4.5-2 2.5 2 4.5 2"/><path d="M3 19c2 0 2-2 4.5-2S10 19 12 19s2-2 4.5-2 2.5 2 4.5 2"/><path d="M8 10l4-6 4 6"/>',
+ model:'<rect x="9" y="9" width="6" height="6" rx="1"/><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="17" y="2" width="5" height="5" rx="1"/><rect x="2" y="17" width="5" height="5" rx="1"/><rect x="17" y="17" width="5" height="5" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/>',
+ report:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16v-4M11 16V9M15 16v-6M19 16v-2"/>',
+ agent:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>'
 };
-const E=[['date','sales','1'],['cust','sales','1'],['prod','sales','1'],['sales','agent','a'],['sales','claude','a']];
-let hover=null,drawn=false;
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function draw(){
- const W=fig.clientWidth,H=fig.clientHeight,narrow=W<560;
- const cw=narrow?Math.min(150,(W-24)/2):Math.min(200,W*.24),rh=narrow?20:23,hh=narrow?30:34;
- const h=k=>hh+T[k].f.length*rh+8;
- const P=narrow?{
-   date:[0,4],cust:[W-cw,4],sales:[(W-cw)/2,134],prod:[0,304],agent:[W-cw,304],claude:[(W-cw)/2,H-h('claude')-4]
- }:{
-   date:[0,H*.02],cust:[0,H*.36],prod:[0,H*.70],sales:[W*.37,H*.24],agent:[W-cw,H*.10],claude:[W-cw,H*.56]
- };
- const ink=css('--ink'),soft=css('--soft'),rule=css('--rule'),bg=css('--bg'),sp=css('--spruce'),gold=css('--gold'),spb=css('--spruce-bg');
- const fs=narrow?12:14;
- let s='';
- const box=k=>{const[x,y]=P[k];return{x,y,w:cw,h:h(k)}};
- E.forEach(([a,b,kind])=>{
-  const A=box(a),B=box(b),ai=kind==='a';
-  const ax=A.x+A.w/2,ay=A.y+A.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
-  let x1,y1,x2,y2;
-  if(Math.abs(bx-ax)>(A.w)){x1=bx>ax?A.x+A.w:A.x;y1=ay;x2=bx>ax?B.x:B.x+B.w;y2=by;}
-  else{x1=ax;y1=by>ay?A.y+A.h:A.y;x2=bx;y2=by>ay?B.y:B.y+B.h;}
-  const horiz=Math.abs(bx-ax)>A.w,mx=(x1+x2)/2,my=(y1+y2)/2;
-  const d=horiz?`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`:`M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
-  const on=!hover||hover===a||hover===b;
-  const len=Math.hypot(x2-x1,y2-y1)*1.3;
-  s+=`<path class="${drawn?'':'edge'}" d="${d}" fill="none" stroke="${ai?sp:gold}" stroke-width="${on&&hover?3:2}" ${ai?'stroke-dasharray="6 6"':`stroke-dasharray="${len}" style="--len:${len}"`} opacity="${on?1:.2}"/>`;
-  if(!ai){
-   const lab=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="10" fill="${bg}" stroke="${gold}" stroke-width="1.5" opacity="${on?1:.2}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}" opacity="${on?1:.2}">${t}</text>`;
-   const ox=horiz?(x2>x1?14:-14):0,oy=horiz?0:(y2>y1?14:-14);
-   s+=lab(x1+ox,y1+oy,'1')+lab(x2-ox,y2-oy,'*');
-  }
- });
- Object.keys(T).forEach(k=>{
-  const t=T[k],{x,y,w,h:hgt}=box(k),on=!hover||hover===k||E.some(e=>(e[0]===hover&&e[1]===k)||(e[1]===hover&&e[0]===k));
-  const head=t.fact?gold:t.ai?spb:sp;
-  s+=`<g data-k="${k}" style="cursor:default" opacity="${on?1:.35}"><rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="${hgt-1}" rx="10" fill="${bg}" stroke="${t.ai?sp:rule}" ${t.ai?'stroke-dasharray="5 4"':''}/>`+
-   `<path d="M${x+.5},${y+hh} V${y+10} a9.5,9.5 0 0 1 9.5,-9.5 H${x+w-10} a9.5,9.5 0 0 1 9.5,9.5 V${y+hh} Z" fill="${head}"/>`+
-   `<text x="${x+12}" y="${y+hh/2+5}" font-size="${fs+1}" font-weight="700" fill="${t.fact?'#16201c':'#ffffff'}">${esc(t.n)}</text>`+
-   t.f.map((f,i)=>`<text x="${x+12}" y="${y+hh+rh*(i+1)-6}" font-size="${fs}" fill="${i===0&&!t.ai?ink:soft}">${esc(f)}</text>`).join('')+`</g>`;
- });
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+const ST=[
+ {k:'src',n:'Source systems',s:'ERP, CRM, HR, files',
+  what:'Where the data starts: operational systems, spreadsheets and APIs, each with its own quirks.',
+  me:'I sit with the people who own these systems to learn what the data actually means before anything gets built.',t:['ERP','CRM','SharePoint','APIs']},
+ {k:'pipe',n:'Pipelines',s:'Ingest, clean, schedule',
+  what:'Data is copied in on a schedule, cleaned up and shaped into consistent tables.',
+  me:'I build the pipelines and the transformations, with checks so bad data gets caught before a report shows it.',t:['Fabric pipelines','Dataflows','dbt','SQL']},
+ {k:'lake',n:'Lakehouse & warehouse',s:'One governed copy',
+  what:'A single, governed home for the data, so every report and agent reads the same numbers.',
+  me:'I design the layers and tune the SQL, and I use Snowflake Cortex Code and Claude Code to move faster.',t:['Fabric lakehouse','Fabric SQL database','Snowflake','Cortex Code']},
+ {k:'model',n:'Semantic model',s:'Star schema + business logic',
+  what:'The business layer: tables joined in a star schema, measures written once in DAX, and security by role.',
+  me:'This is the heart of my work. A clean model with clear names and descriptions is what makes both reports and AI give right answers.',t:['Star schema','DAX','Row-level security','Descriptions for AI']},
+ {k:'report',n:'Power BI reports',s:'For people who browse',
+  what:'Reports and dashboards for people who want to explore, filter and drill into the numbers.',
+  me:'I design reports around the decisions people make, so the answer is easy to find.',t:['Power BI','Report UX','Fabric Apps']},
+ {k:'agent',n:'Data agents & LLMs',s:'For people who ask',
+  what:'An agent reads the semantic model, writes the query itself, runs it and answers in plain English.',
+  me:'I set up Fabric data agents and connect Claude to models through MCP, and I tune the model so the agent picks the right measures.',t:['Fabric data agents','Claude + MCP','ChatGPT','Snowflake Cortex']}
+];
+const W=[['src','pipe'],['pipe','lake'],['lake','model'],['model','report'],['model','agent']];
+const Q=[
+ {q:'Which region grew fastest last quarter?',to:'agent',use:['Sales','Region','Date','[Revenue QoQ %]'],
+  dax:'EVALUATE\nTOPN ( 5,\n  ADDCOLUMNS ( VALUES ( Region[Region] ),\n    "Growth", [Revenue QoQ %] ),\n  [Growth], DESC )',
+  rows:[['Mountain West',14.2],['Southeast',9.8],['Northeast',6.1],['Midwest',3.4],['Pacific',-1.7]],fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',
+  a:'Mountain West grew fastest, up 14.2% on the previous quarter. Pacific was the only region that shrank.'},
+ {q:'Why did margin dip in March?',to:'agent',use:['Sales','Product','Date','[Margin %]','[Freight Cost]'],
+  dax:'EVALUATE\nADDCOLUMNS ( VALUES ( Product[Category] ),\n  "Margin change", [Margin % MoM],\n  "Freight change", [Freight Cost MoM %] )\nORDER BY [Margin change] ASC',
+  rows:[['Category B',-6.4],['Category D',-2.1],['Category A',-0.6],['Category C',0.9]],fmt:v=>(v>0?'+':'')+v.toFixed(1)+' pts',
+  a:'Most of the dip came from Category B, where margin fell 6.4 points as freight costs rose. The other categories barely moved.'},
+ {q:'Which consultants have unbilled hours?',to:'agent',use:['Timesheets','Consultant','Date','[Unbilled Hours]'],
+  dax:'EVALUATE\nFILTER (\n  ADDCOLUMNS ( VALUES ( Consultant[Name] ),\n    "Unbilled", [Unbilled Hours] ),\n  [Unbilled] > 0 )\nORDER BY [Unbilled] DESC',
+  rows:[['A. Lindqvist',38],['M. Ortiz',22],['J. Chen',15],['R. Patel',6]],fmt:v=>v+' h',
+  a:'Four consultants have 81 unbilled hours between them. A. Lindqvist has the most, at 38.'},
+ {q:'Show me the sales overview',to:'report',use:['Sales','Region','Product','Date','[Revenue]','[Pipeline]'],
+  a:'For browsing rather than asking, the same model feeds a Power BI report with filters and drill-through.'}
+];
+const pipe=document.getElementById('pipe'),wires=document.getElementById('wires'),con=document.getElementById('con'),qs=document.getElementById('qs');
+pipe.insertAdjacentHTML('beforeend',ST.map(s=>`<button class="st" data-k="${s.k}" aria-label="${esc(s.n)}: what happens here"><i><svg viewBox="0 0 24 24">${ICO[s.k]}</svg></i><b>${esc(s.n)}</b><small>${esc(s.s)}</small></button>`).join(''));
+qs.innerHTML=Q.map((q,i)=>`<button aria-pressed="false" data-i="${i}">${esc(q.q)}</button>`).join('');
+const el=k=>pipe.querySelector(`.st[data-k="${k}"]`);
+let paths={};
+function drawWires(){
+ const R=pipe.getBoundingClientRect();
+ wires.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
+ wires.innerHTML=W.map(([a,b])=>{
+  const A=el(a).getBoundingClientRect(),B=el(b).getBoundingClientRect();
+  let x1,y1,x2,y2,d;
+  if(B.left>=A.right-2){x1=A.right-R.left;y1=A.top+A.height/2-R.top;x2=B.left-R.left;y2=B.top+B.height/2-R.top;const m=(x1+x2)/2;d=`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`}
+  else{x1=A.left+A.width/2-R.left;y1=A.bottom-R.top;x2=B.left+B.width/2-R.left;y2=B.top-R.top;const m=(y1+y2)/2;d=`M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`}
+  return `<path class="wire" id="w-${a}-${b}" d="${d}"/>`}).join('')+'<circle class="dot idle" r="5"/>';
+ paths={};wires.querySelectorAll('path').forEach(p=>paths[p.id]=p);
 }
-svg.addEventListener('mouseover',e=>{const g=e.target.closest('g[data-k]');const k=g?g.dataset.k:null;if(k!==hover){hover=k;drawn=true;draw();}});
-svg.addEventListener('mouseleave',()=>{hover=null;draw();});
-const ro=new ResizeObserver(()=>{draw();});ro.observe(fig);
-setTimeout(()=>{drawn=true},1800);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
-new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const wro=new ResizeObserver(drawWires);wro.observe(pipe);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=0;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+function travel(id,token){return new Promise(res=>{
+ const p=paths[id],dot=wires.querySelector('.dot');if(!p||reduce){p&&p.classList.add('on');return res();}
+ const L=p.getTotalLength(),t0=performance.now(),D=520;
+ (function f(t){if(token!==run)return res();const k=Math.min(1,(t-t0)/D),pt=p.getPointAtLength(L*k);dot.classList.remove('idle');dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+  if(k<1)requestAnimationFrame(f);else{p.classList.add('on');dot.classList.add('idle');res();}})(t0);
+});}
+function reset(){pipe.querySelectorAll('.st').forEach(s=>s.classList.remove('lit','sel'));wires.querySelectorAll('.wire').forEach(w=>w.classList.remove('on'));}
+function info(k){
+ run++;reset();const s=ST.find(x=>x.k===k);el(k).classList.add('sel');
+ qs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ con.innerHTML=`<h3>${esc(s.n)}</h3><div class="info"><div><div class="k">What happens here</div><p>${esc(s.what)}</p></div><div><div class="k">My part</div><p>${esc(s.me)}</p></div></div><div class="k">Tools</div><div class="chips">${s.t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+}
+async function ask(i){
+ const token=++run,q=Q[i];reset();
+ qs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ const agent=q.to==='agent';
+ con.innerHTML=`<h3>${esc(q.q)}</h3><div class="steps">
+  <div class="step" id="s1"><div class="k">Reading the semantic model <em></em></div><div class="chips">${q.use.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
+  ${agent?`<div class="step" id="s2"><div class="k">Writing the DAX query <em></em></div><pre class="dax" id="dax"></pre></div>
+  <div class="step" id="s3"><div class="k">Running it on the model <em></em></div><div class="bars" id="bars"></div></div>`:''}
+  <div class="step" id="s4"><div class="k">Answer</div><p class="ans">${esc(q.a)}</p>${agent?'':'<a class="go" href="#reports">Open the Power BI reports</a>'}</div></div>`;
+ const on=(id,ms)=>{const s=document.getElementById(id);if(s){s.classList.add('on');if(ms!=null)s.querySelector('em').textContent=ms}};
+ for(const [a,b] of [['src','pipe'],['pipe','lake'],['lake','model']]){if(token!==run)return;el(a).classList.add('lit');await travel(`w-${a}-${b}`,token);}
+ if(token!==run)return;el('model').classList.add('lit');on('s1');await wait(500);
+ await travel(`w-model-${q.to}`,token);if(token!==run)return;el(q.to).classList.add('lit');
+ if(agent){
+  on('s2');const pre=document.getElementById('dax');
+  for(let c=0;c<=q.dax.length;c+=3){if(token!==run)return;pre.textContent=q.dax.slice(0,c);await wait(12);}
+  pre.textContent=q.dax;document.querySelector('#s2 em').textContent='done';
+  await wait(350);if(token!==run)return;on('s3');
+  const max=Math.max(...q.rows.map(r=>Math.abs(r[1])));
+  document.getElementById('bars').innerHTML=q.rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span><i data-w="${Math.abs(r[1])/max*100}" style="${r[1]<0?'background:#c96a4a':''}"></i></span><span>${esc(q.fmt(r[1]))}</span></div>`).join('');
+  await wait(40);document.querySelectorAll('#bars i').forEach(b=>b.style.width=b.dataset.w+'%');
+  document.querySelector('#s3 em').textContent='0.4 s';await wait(900);
+ }
+ if(token!==run)return;on('s4');
+}
+qs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(+b.dataset.i);});
+pipe.addEventListener('click',e=>{const b=e.target.closest('.st');if(b)info(b.dataset.k);});
+con.innerHTML=`<h3>Pick a question to start</h3><p>You'll see the question travel through the stack, then a data agent read the semantic model, write the DAX, run it and answer.</p><p>Or click any stage in the diagram above to see what happens there and what my part is.</p>`;
+const fio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){fio.disconnect();if(run===0)ask(0);}},{threshold:.45});fio.observe(document.getElementById('flow'));
 }
 </script>
 </body>
