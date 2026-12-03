@@ -42,49 +42,80 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 .brand{font:400 22px/1 "Libre Caslon Text",Georgia,serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em;padding:10px 0;white-space:nowrap}
 .nav{display:flex;gap:4px;flex-wrap:wrap}.nav a{color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:8px}
 .nav a:hover{color:var(--ink);background:var(--panel)}
-@media(max-width:560px){.top .wrap{flex-wrap:nowrap;gap:8px}.nav{flex-wrap:nowrap;overflow-x:auto;gap:0}.nav a{padding:10px 6px;font-size:14px;flex:none}.brand{font-size:18px}}
+@media(max-width:560px){.top .wrap{flex-wrap:nowrap;gap:8px}.nav{flex-wrap:nowrap;overflow-x:auto;gap:0}.nav a{padding:10px 6px;font-size:14px;flex:none}.brand{font-size:18px}.nav a.hide-s{display:none}}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#top">Robert Engstrom</a>
-  <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#reports">Reports</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav class="nav" aria-label="Sections"><a class="hide-s" href="#work">Work</a><a class="hide-s" href="#reports">Reports</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </div></header>
 
 <main id="top">
 <style>
-.hero{padding-top:clamp(32px,4.5vw,64px);padding-bottom:0}
-.hero h1{font-size:clamp(36px,4.8vw,58px);max-width:22ch}
-.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-top:22px}
-.lede p{margin:0;font-size:19px;color:var(--soft);max-width:58ch}
-.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.hero{position:relative;min-height:max(620px,min(calc(100vh - 64px),900px));display:flex;color:#fff;overflow:hidden;background:#2a3d40}
+.scene{position:absolute;inset:0}
+.scene img,.scene svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.scene .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,30,34,.45) 0%,rgba(14,30,34,0) 32%),radial-gradient(120% 70% at 0% 100%,rgba(10,22,20,.82) 0%,rgba(10,22,20,.5) 40%,rgba(10,22,20,0) 70%)}
+.copy{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding-top:clamp(40px,7vh,84px);padding-bottom:clamp(36px,6vh,64px)}
+.hero h1{font-size:clamp(40px,4.4vw,62px);max-width:17ch;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.3)}
+.hero .lede{margin:0;font-size:19px;line-height:1.55;max-width:46ch;color:rgba(255,255,255,.92);text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--spruce);color:var(--spruce)}
 .btn.fill{background:var(--spruce-bg);border-color:var(--spruce-bg);color:var(--on)}
 .btn:hover{filter:brightness(1.08)}
-.me{display:flex;align-items:center;gap:12px;flex-basis:100%;justify-content:flex-end;margin-bottom:6px}.me img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 15%;border:2px solid var(--rule)}.me span{font-size:14px;color:var(--soft);line-height:1.3}.me b{display:block;color:var(--ink);font-size:16px}
-@media(max-width:860px){.me{justify-content:flex-start}}
-.model{margin-top:clamp(28px,3.5vw,44px);background:var(--panel);border-block:1px solid var(--rule)}
-.model .wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;padding-block:28px}
+.hero .btn.fill{background:#e3a92b;border-color:#e3a92b;color:#16201c}
+.hero .btn.ghost{border-color:rgba(255,255,255,.75);color:#fff;background:rgba(14,30,34,.18);backdrop-filter:blur(4px)}
+.ridge{fill:none;stroke:#ffd27a;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,190,80,.8));stroke-dasharray:1600;animation:ridge 2.2s cubic-bezier(.4,0,.2,1) .4s both}
+.ridge-fill{fill:url(#rf);opacity:0;animation:fade 1s ease 2.2s both}
+.node{opacity:0;animation:fade .5s ease both}
+.node circle.o{fill:rgba(255,210,122,.25)}.node circle.i{fill:#fff;stroke:#e3a92b;stroke-width:3}
+.node rect{fill:rgba(14,30,34,.72);stroke:rgba(255,210,122,.55)}
+.node text{fill:#fff;font:600 15px "Hanken Grotesk",sans-serif}
+@keyframes ridge{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){
+ .hero{display:block;min-height:0;background:#18302b}
+ .scene{position:relative;height:62vw;min-height:300px}
+ .scene .shade{background:linear-gradient(180deg,rgba(24,48,43,0) 60%,#18302b 100%)}
+ .copy{padding-top:8px;padding-bottom:40px;gap:20px}
+ .node rect,.node text,.node line{display:none}
+ .ridge{stroke-width:9}.node circle.i{r:16px;stroke-width:7px}.node circle.o{r:32px}
+ .hero h1{font-size:clamp(34px,9vw,44px)}
+}
+.model{background:var(--panel);border-bottom:1px solid var(--rule)}
+.model .wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;padding-block:clamp(36px,5vw,64px)}
 .fig{position:relative;min-height:440px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{align-self:center;font-size:15px;color:var(--soft)}
-.legend h2{font-size:22px;color:var(--ink);margin-bottom:10px}
+.legend h2{font-size:clamp(26px,2.6vw,32px);color:var(--ink);margin-bottom:12px}
 .legend p{margin:0 0 12px}
 .legend .k{display:flex;gap:10px;align-items:center;margin:6px 0}.legend .k i{width:28px;height:0;border-top:2px solid var(--gold);flex:none}.legend .k i.d{border-top:2px dashed var(--spruce)}
-@media(max-width:860px){.lede{grid-template-columns:1fr}.cta{justify-content:flex-start}.model .wrap{grid-template-columns:1fr}.fig{min-height:520px}}
+@media(max-width:860px){.model .wrap{grid-template-columns:1fr}.fig{min-height:520px}}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 .edge{animation:draw 1.2s ease-out .3s both}
 </style>
-<section class="hero band">
-  <div class="wrap">
-    <h1>I build the data models, and the AI that reads them.</h1>
-    <div class="lede">
-      <p>I'm a senior analytics engineer in Colorado Springs. My day job is Power BI, Microsoft Fabric and Snowflake. More and more of it is putting AI on top of that data: Fabric data agents, Claude and custom apps that answer questions a dashboard can't.</p>
-      <div class="cta"><div class="me"><img src="assets/robert.jpg" width="400" height="520" alt="Illustrated portrait of Robert Engstrom"><span><b>Robert Engstrom</b>Senior analytics &amp; AI engineer</span></div><a class="btn fill" href="#projects">See what I've built</a><a class="btn" href="#contact">Get in touch</a></div>
-    </div>
+<section class="hero" aria-label="Introduction">
+  <div class="scene">
+    <img src="assets/hero.webp" srcset="assets/hero-sm.webp 768w, assets/hero.webp 1536w" sizes="100vw" width="1536" height="1024" alt="Illustration of Pikes Peak at golden hour above Colorado Springs, with a mountain biker on an aspen-lined trail" fetchpriority="high">
+    <div class="shade"></div>
+    <svg viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>
+      <path class="ridge-fill" d="M150,527 L240,520 L320,512 L400,490 L480,486 L565,462 L640,457 L720,442 L800,422 L870,405 L935,388 L1000,404 L1080,431 L1160,440 L1195,435 L1250,446 L1300,452 L1300,560 L150,560 Z"/>
+      <path class="ridge" d="M150,527 L240,520 L320,512 L400,490 L480,486 L565,462 L640,457 L720,442 L800,422 L870,405 L935,388 L1000,404 L1080,431 L1160,440 L1195,435 L1250,446 L1300,452"/>
+      <g id="nodes"></g>
+    </svg>
   </div>
-  <div class="model" aria-label="Diagram of a semantic model with an AI agent">
+  <div class="wrap copy">
+    <h1>I build the data models, and the AI that reads them.</h1>
+    <div><p class="lede">I'm a senior analytics engineer in Colorado Springs. My day job is Power BI, Microsoft Fabric and Snowflake. More and more of it is putting AI on top of that data: Fabric data agents, Claude and custom apps that answer questions a dashboard can't.</p>
+    <div class="cta"><a class="btn fill" href="#projects">See what I've built</a><a class="btn ghost" href="#contact">Get in touch</a></div></div>
+  </div>
+</section>
+
+<section aria-label="Diagram of a semantic model with an AI agent">
+  <div class="model">
     <div class="wrap">
       <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Date, Customer and Product tables each relate one-to-many to a Sales fact table. A Fabric data agent and Claude read the model and answer questions in plain English."></svg></div>
       <div class="legend">
-        <h2>Most of my work has this shape</h2>
+        <h2>How my work fits together</h2>
         <p>A clean star schema in the middle. Power BI reports on one side, and now agents on the other, asking the same model questions in plain English.</p>
         <div class="k"><i></i>One-to-many relationship</div>
         <div class="k"><i class="d"></i>An agent reading the model</div>
@@ -267,6 +298,11 @@ footer{padding:28px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Hero ridge nodes */
+const N=[[400,490,'Snowflake',1.0],[565,462,'Fabric lakehouse',1.3],[935,388,'Semantic model',1.7],[1080,431,'Power BI',2.0],[1195,435,'Claude & data agents',2.3]];
+document.getElementById('nodes').innerHTML=N.map(([x,y,t,d],i)=>{const w=t.length*8.6+26,up=i%2?44:-44,ly=y-(i%2?-30:58);
+ return `<g class="node" style="animation-delay:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${ly+(i%2?0:34)}" stroke="rgba(255,210,122,.6)" stroke-width="1.5"/><circle class="o" cx="${x}" cy="${y}" r="13"/><circle class="i" cx="${x}" cy="${y}" r="6"/><rect x="${x-w/2}" y="${ly}" width="${w}" height="34" rx="17"/><text x="${x}" y="${ly+22}" text-anchor="middle">${esc(t)}</text></g>`}).join('');
 
 /* Power BI report viewer */
 const PB='https://app.powerbi.com/view?r=';

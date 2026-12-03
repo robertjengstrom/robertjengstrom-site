@@ -11,12 +11,13 @@ Robert Engstrom's personal portfolio site, used for job applications (analytics 
 ## Structure of index.html
 Each section has its own `<style>` block right before its markup:
 1. Header/nav
-2. Hero + model-view diagram (SVG drawn by JS in `#fig`, data in `T` and `E`)
-3. `#work`: what Robert does at work (four areas)
-4. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
-5. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), written in HTML. More projects may be added later.
-6. `#about` (headshot `assets/robert.jpg`, a cartoon placeholder)
-7. `#contact` (robert.j.engstrom@outlook.com)
+2. Hero: full-bleed illustration (`assets/hero.webp`, `hero-sm.webp`; made in ChatGPT) with a gold line chart traced along the ridgeline in an SVG that uses the image's own 1536x1024 coordinates (`preserveAspectRatio="xMidYMid slice"` matches the image's `object-fit:cover`). Ridge labels are the `N` array. If the image changes, re-trace the ridge points.
+3. Model-view diagram section (SVG drawn by JS in `#fig`, data in `T` and `E`)
+4. `#work`: what Robert does at work (four areas)
+5. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
+6. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), written in HTML. More projects may be added later.
+7. `#about` (headshot `assets/robert.jpg`, a cartoon placeholder)
+8. `#contact` (robert.j.engstrom@outlook.com)
 
 Power BI report data lives in the `reports` JS array near the bottom.
 
