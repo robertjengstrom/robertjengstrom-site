@@ -448,8 +448,8 @@ document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.targ
 
 /* Hero ridge nodes */
 const N=[[400,490,'Snowflake',1.0],[565,462,'Fabric lakehouse',1.3],[935,388,'Semantic model',1.7],[1080,431,'Power BI',2.0],[1195,435,'Claude & data agents',2.3]];
-/* On phones the image is drawn at about a third of its size, so show three short labels, scaled up to stay readable */
-const NP=[[400,490,'Snowflake',1.0],[935,388,'Semantic model',1.5],[1195,435,'Claude',2.0]];
+/* On phones the image is drawn at about a third of its size, so show four short labels, scaled up to stay readable */
+const NP=[[400,490,'Snowflake',1.0],[640,457,'Power BI',1.3],[935,388,'Semantic model',1.6],[1135,437,'AI agent',1.9]];
 const heroPhone=matchMedia('(max-width:760px)');
 function drawNodes(){const k=heroPhone.matches?2.7:1,list=heroPhone.matches?NP:N,h=34*k;
  document.getElementById('nodes').innerHTML=list.map(([x,y,t,d],i)=>{const w=(t.length*8.6+26)*k,ly=i%2?y+30*k:y-58*k-(heroPhone.matches?14*k:0);
