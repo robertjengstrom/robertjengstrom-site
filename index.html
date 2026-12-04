@@ -76,19 +76,22 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
 .ridge{fill:none;stroke:#ffd27a;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,190,80,.8));stroke-dasharray:1600;animation:ridge 2.2s cubic-bezier(.4,0,.2,1) .4s both}
 .ridge-fill{fill:url(#rf);opacity:0;animation:fade 1s ease 2.2s both}
 .node{opacity:0;animation:fade .5s ease both}
-.node circle.o{fill:rgba(255,210,122,.25)}.node circle.i{fill:#fff;stroke:#e3a92b;stroke-width:3}
+.node circle.o{fill:rgba(255,210,122,.25)}.node circle.i{fill:#fff;stroke:#e3a92b}
 .node rect{fill:rgba(14,30,34,.72);stroke:rgba(255,210,122,.55)}
-.node text{fill:#fff;font:600 15px "Hanken Grotesk",sans-serif}
+.node text{fill:#fff;font-weight:600;font-family:"Hanken Grotesk",sans-serif}
 @keyframes ridge{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+.lede-short{display:none}
 @media(max-width:760px){
- .hero{display:block;min-height:0;background:#18302b}
- .scene{position:relative;height:62vw;min-height:300px}
- .scene .shade{background:linear-gradient(180deg,rgba(24,48,43,0) 60%,#18302b 100%)}
- .copy{padding-top:8px;padding-bottom:40px;gap:20px}
- .node rect,.node text,.node line{display:none}
- .ridge{stroke-width:9}.node circle.i{r:16px;stroke-width:7px}.node circle.o{r:32px}
- .hero h1{font-size:clamp(34px,9vw,44px)}
+ .hero{flex-direction:column;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);background:#18302b}
+ .scene{position:relative;inset:auto;flex:1 1 auto;min-height:250px}
+ .scene .shade{background:linear-gradient(180deg,rgba(14,30,34,.3) 0%,rgba(14,30,34,0) 22%,rgba(24,48,43,0) 72%,#18302b 100%)}
+ .copy{flex:none;margin-top:-28px;padding-top:0;padding-bottom:max(24px,env(safe-area-inset-bottom));gap:14px}
+ .ridge{stroke-width:11}
+ .hero h1{font-size:clamp(28px,8.2vw,34px);line-height:1.08}
+ .hero .lede{font-size:17px;line-height:1.5}
+ .lede-long{display:none}.lede-short{display:inline}
+ .cta{margin-top:18px;gap:10px;flex-wrap:nowrap}.hero .btn{flex:1;justify-content:center;padding:0 14px;font-size:15px;white-space:nowrap}
 }
 </style>
 <section class="hero" aria-label="Introduction">
@@ -104,7 +107,7 @@ a{color:var(--spruce);text-underline-offset:3px}a:focus-visible,button:focus-vis
   </div>
   <div class="wrap copy">
     <h1>I build the data models, and the AI that reads them.</h1>
-    <div><p class="lede">I'm a senior analytics engineer in Colorado Springs. My day job is Power BI, Microsoft Fabric and Snowflake. More and more of it is putting AI on top of that data: Fabric data agents, Claude and custom apps that answer questions a dashboard can't.</p>
+    <div><p class="lede"><span class="lede-short">Senior analytics engineer in Colorado Springs. Power BI, Fabric and Snowflake, with AI on top.</span><span class="lede-long">I'm a senior analytics engineer in Colorado Springs. My day job is Power BI, Microsoft Fabric and Snowflake. More and more of it is putting AI on top of that data: Fabric data agents, Claude and custom apps that answer questions a dashboard can't.</span></p>
     <div class="cta"><a class="btn fill" href="#projects">See what I've built</a><a class="btn ghost" href="#contact">Get in touch</a></div></div>
   </div>
 </section>
@@ -311,11 +314,13 @@ pre.dax{margin:0;background:#07120f;border-radius:10px;padding:12px;font:13px/1.
 .lab{margin-top:clamp(56px,7vw,96px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--rule)}
 .demo{position:relative;border-radius:16px;overflow:hidden;background:var(--spruce-bg);aspect-ratio:16/8;margin-bottom:clamp(24px,3vw,40px)}
 .demo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#bcd9ee}
-.demo .poster{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:var(--on)}
-.demo .poster svg{width:min(420px,80%);height:auto}
-.demo .poster p{margin:0;max-width:44ch;opacity:.85}
-.demo .btn{background:var(--gold);border-color:var(--gold);color:#16201c;font-family:inherit;cursor:pointer}
-@media(max-width:820px){.demo{aspect-ratio:3/4}}
+.demo .poster{position:absolute;inset:0;background:#eef1ef}
+.demo .poster picture,.demo .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.demo .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,30,34,0) 62%,rgba(14,30,34,.55) 100%);pointer-events:none}
+.demo .cap{position:absolute;z-index:1;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:clamp(18px,2.6vw,32px)}
+.demo .cap span{font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.demo .btn{gap:8px;background:var(--gold);border-color:var(--gold);color:#16201c;font-family:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+@media(max-width:820px){.demo{aspect-ratio:9/10}.demo .poster::after{background:linear-gradient(180deg,rgba(14,30,34,0) 55%,rgba(14,30,34,.7) 100%)}.demo .cap{flex-direction:column;align-items:stretch;text-align:center;padding:16px}.demo .btn{justify-content:center}}
 </style>
 <section class="band" id="projects">
   <div class="wrap">
@@ -348,10 +353,11 @@ pre.dax{margin:0;background:#07120f;border-radius:10px;padding:12px;font:13px/1.
     <div class="lab" id="bikeshop">
       <div class="demo" id="demo">
         <div class="poster">
-          <svg viewBox="0 0 420 200" aria-hidden="true"><g fill="none" stroke="#e3a92b" stroke-width="3" stroke-linejoin="round"><path d="M40 150 210 70 380 150 210 190Z" fill="rgba(255,255,255,.06)"/><path d="M90 126V96l120-56 120 56v30"/><path d="M210 40v40"/></g><g fill="#fff"><circle cx="150" cy="140" r="5"/><circle cx="250" cy="150" r="5"/><circle cx="300" cy="120" r="5"/></g><g fill="none" stroke="#fff" stroke-width="2" opacity=".7"><path d="M150 140 210 160 250 150M300 120 250 150"/></g></svg>
-          <h3 style="font-size:clamp(26px,3vw,36px)">Ridgeline Cycle Co. live store</h3>
-          <p>A simulated bike shop: shoppers, web orders and supplier trucks move through a 3D store while the dashboard beside it updates.</p>
-          <button class="btn fill" id="demoGo" type="button">Start the live store</button>
+          <picture><source media="(max-width:820px)" srcset="assets/bikeshop-store-sm.webp" width="900" height="1009"><img src="assets/bikeshop-store-md.webp" srcset="assets/bikeshop-store-md.webp 1200w, assets/bikeshop-store.webp 2400w" sizes="(max-width:1180px) 90vw, 1100px" width="2400" height="1130" loading="lazy" alt="The Ridgeline Cycle Co. simulation: a 3D bike shop with shoppers, salespeople and a delivery truck, next to live revenue, orders and stock counts and an event stream"></picture>
+          <div class="cap">
+            <button class="btn fill" id="demoGo" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Start the live store</button>
+            <span>Runs right here in your browser</span>
+          </div>
         </div>
       </div>
       <div class="story">
@@ -442,8 +448,13 @@ document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.targ
 
 /* Hero ridge nodes */
 const N=[[400,490,'Snowflake',1.0],[565,462,'Fabric lakehouse',1.3],[935,388,'Semantic model',1.7],[1080,431,'Power BI',2.0],[1195,435,'Claude & data agents',2.3]];
-document.getElementById('nodes').innerHTML=N.map(([x,y,t,d],i)=>{const w=t.length*8.6+26,up=i%2?44:-44,ly=y-(i%2?-30:58);
- return `<g class="node" style="animation-delay:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${ly+(i%2?0:34)}" stroke="rgba(255,210,122,.6)" stroke-width="1.5"/><circle class="o" cx="${x}" cy="${y}" r="13"/><circle class="i" cx="${x}" cy="${y}" r="6"/><rect x="${x-w/2}" y="${ly}" width="${w}" height="34" rx="17"/><text x="${x}" y="${ly+22}" text-anchor="middle">${esc(t)}</text></g>`}).join('');
+/* On phones the image is drawn at about a third of its size, so show three short labels, scaled up to stay readable */
+const NP=[[400,490,'Snowflake',1.0],[935,388,'Semantic model',1.5],[1195,435,'Claude',2.0]];
+const heroPhone=matchMedia('(max-width:760px)');
+function drawNodes(){const k=heroPhone.matches?2.7:1,list=heroPhone.matches?NP:N,h=34*k;
+ document.getElementById('nodes').innerHTML=list.map(([x,y,t,d],i)=>{const w=(t.length*8.6+26)*k,ly=i%2?y+30*k:y-58*k-(heroPhone.matches?14*k:0);
+ return `<g class="node" style="animation-delay:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${i%2?ly:ly+h}" stroke="rgba(255,210,122,.6)" stroke-width="${1.5*k}"/><circle class="o" cx="${x}" cy="${y}" r="${13*k}"/><circle class="i" cx="${x}" cy="${y}" r="${6*k}" stroke-width="${3*k}"/><rect x="${x-w/2}" y="${ly}" width="${w}" height="${h}" rx="${h/2}" stroke-width="${k}"/><text x="${x}" y="${ly+22*k}" text-anchor="middle" style="font-size:${15*k}px">${esc(t)}</text></g>`}).join('')}
+drawNodes();heroPhone.addEventListener('change',drawNodes);
 
 /* Power BI report viewer */
 const PB='https://app.powerbi.com/view?r=';
