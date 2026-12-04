@@ -3,13 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robert Engstrom</title>
+<title>Robert Engstrom | Analytics & AI Engineer: Power BI, Fabric, Snowflake</title>
 <meta name="description" content="Robert Engstrom builds Power BI semantic models, Microsoft Fabric and Snowflake data platforms, and the AI agents and apps that sit on top of them. Colorado Springs.">
 <meta name="author" content="Robert Engstrom">
 <meta property="og:title" content="Robert Engstrom — Analytics & AI Engineer">
 <meta property="og:description" content="Semantic models, Fabric, Snowflake, and the AI that reads them.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://robertjengstrom.com/">
+<meta property="og:url" content="https://www.robertjengstrom.com/">
+<meta property="og:site_name" content="Robert Engstrom">
+<meta property="og:image" content="https://www.robertjengstrom.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Robert Engstrom, analytics and AI engineer, over an illustration of Pikes Peak with a gold line chart along the ridge">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Robert Engstrom | Analytics & AI Engineer">
+<meta name="twitter:description" content="Semantic models, Fabric, Snowflake, and the AI that reads them.">
+<meta name="twitter:image" content="https://www.robertjengstrom.com/og-image.jpg">
+<meta name="theme-color" content="#1d5c4d">
+<link rel="canonical" href="https://www.robertjengstrom.com/">
+<link rel="preload" as="image" href="assets/hero.webp" imagesrcset="assets/hero-sm.webp 768w, assets/hero.webp 1536w" imagesizes="100vw" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.robertjengstrom.com/#robert","name":"Robert Engstrom","url":"https://www.robertjengstrom.com/","image":"https://www.robertjengstrom.com/assets/robert.jpg","jobTitle":"Senior Analytics & AI Engineer","email":"mailto:robert.j.engstrom@outlook.com","address":{"@type":"PostalAddress","addressLocality":"Colorado Springs","addressRegion":"CO","addressCountry":"US"},"knowsLanguage":["English","Swedish"],"knowsAbout":["Power BI","DAX","Semantic models","Microsoft Fabric","Fabric data agents","Snowflake","Snowflake Cortex","SQL","Data engineering","Analytics engineering","Large language models","Claude Code","Model Context Protocol"],"sameAs":["https://www.linkedin.com/in/robertjengstrom/","https://github.com/robertjengstrom"]},{"@type":"WebSite","@id":"https://www.robertjengstrom.com/#site","url":"https://www.robertjengstrom.com/","name":"Robert Engstrom","publisher":{"@id":"https://www.robertjengstrom.com/#robert"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231d5c4d'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23ffffff'%3ERE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -329,8 +342,8 @@ pre.dax{margin:0;background:#07120f;border-radius:10px;padding:12px;font:13px/1.
       <p>Outside of work I build full products end to end with Claude Code: database, auth, APIs, AI features and deployment. Settle is a full product people use; the bike shop is a data model you can walk around in.</p>
     </div>
     <figure class="show" style="margin-inline:0;margin-top:0">
-      <img class="art" src="assets/settle-hero.webp" width="1600" height="900" alt="Illustration of a couple on a velvet sofa watching a mountain scene on a cinema screen, from Settle's About page">
-      <div class="shot" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>settletonight.com</span></div><img src="assets/settle-ui.jpg" width="646" height="500" alt=""></div>
+      <img class="art" src="assets/settle-hero.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Illustration of a couple on a velvet sofa watching a mountain scene on a cinema screen, from Settle's About page">
+      <div class="shot" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>settletonight.com</span></div><img src="assets/settle-ui.jpg" width="646" height="500" alt="" loading="lazy" decoding="async"></div>
     </figure>
     <div class="story">
       <div>
@@ -393,7 +406,7 @@ pre.dax{margin:0;background:#07120f;border-radius:10px;padding:12px;font:13px/1.
 </style>
 <section class="band" id="about">
   <div class="wrap about">
-    <div><h2>A bit about me</h2><img class="portrait" src="assets/robert.jpg" width="400" height="520" alt="Illustrated portrait of Robert Engstrom"></div>
+    <div><h2>A bit about me</h2><img class="portrait" src="assets/robert.jpg" width="400" height="520" loading="lazy" decoding="async" alt="Illustrated portrait of Robert Engstrom"></div>
     <div class="txt">
       <p>I came to data from business. Before analytics, I spent more than ten years running the US arm of a Swedish import company. We sold to IKEA and retailers across the US and Canada, and I handled importing, warehousing, distribution and sales. That's why I start every project by asking what decision it's supposed to help someone make.</p>
       <p>Since then I've worked as a BI developer and analytics engineer. Today I sit where data engineering, reporting and AI meet. The tools have changed fast, and I build things on my own time so I'm ahead of them, not catching up.</p>
@@ -473,13 +486,16 @@ tabs.innerHTML=reports.map((r,i)=>`<button role="tab" id="t${i}" aria-controls="
 function pick(i,focus){
  const r=reports[i];
  tabs.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;if(j===i&&focus)b.focus();});
- pbi.src=r.u;pbi.title=r.n+' Power BI report';
+ if(pbiReady)pbi.src=r.u;else pbi.dataset.src=r.u;pbi.title=r.n+' Power BI report';
  rinfo.innerHTML=`<p><b>The question</b>${esc(r.q)}</p><p><b>How it's built</b>${esc(r.a)}</p><a href="${esc(r.u)}">Open full screen</a>`;
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1));});
 tabs.addEventListener('keydown',e=>{const cur=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pick((cur+(e.key==='ArrowRight'?1:-1)+reports.length)%reports.length,true);}});
+let pbiReady=false;
 pick(0);
+const pio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){pio.disconnect();pbiReady=true;if(pbi.dataset.src)pbi.src=pbi.dataset.src;}},{rootMargin:'600px 0px'});
+pio.observe(document.getElementById('reports'));
 
 /* Interactive data flow */
 const ICO={

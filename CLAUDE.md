@@ -29,3 +29,11 @@ Power BI report data lives in the `reports` JS array near the bottom.
 - Copy voice: plain, specific, first person, sentence case. No invented metrics or results.
 - Keep it dependency-free unless there's a real reason.
 - Check at 390px (phone) and 1200px (desktop) after layout changes.
+
+## SEO and performance
+- Share images: `og-image.jpg` (home, made from the hero with PIL) and `bikeshop/og-image.jpg`, both 1200x630. Update `og:image` tags if renamed.
+- Canonical host is `https://www.robertjengstrom.com/` (Vercel's primary domain). Person/WebSite JSON-LD sits in the `<head>` of index.html.
+- `robots.txt`, `sitemap.xml` (update `lastmod` and add new pages), `404.html`.
+- `vercel.json`: 7-day cache on `/assets/*` (give a changed image a new filename so visitors get it at once).
+- The Power BI iframe only gets its `src` when `#reports` is within 600px of the screen (`pbiReady`).
+
