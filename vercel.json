@@ -7,7 +7,7 @@
       ]
     },
     {
-      "source": "/(og-image.jpg|bikeshop/og-image.jpg)",
+      "source": "/(og-card.jpg|bikeshop/og-image.jpg)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
