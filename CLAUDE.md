@@ -13,7 +13,7 @@ Each section has its own `<style>` block right before its markup:
 1. Header/nav (desktop links; under 760px a Menu button opens a dropdown, JS under `/* Mobile menu */`)
 2. Hero: full-bleed illustration (`assets/hero.webp`, `hero-sm.webp`; made in ChatGPT) with a gold line chart traced along the ridgeline in an SVG that uses the image's own 1536x1024 coordinates (`preserveAspectRatio="xMidYMid slice"` matches the image's `object-fit:cover`). Ridge labels are the `N` array. If the image changes, re-trace the ridge points.
 3. `#flow`: interactive "raw data to plain-English answer" demo. Stages are the `ST` array, connectors `W` (SVG wires drawn from element positions), sample questions `Q` (scripted DAX, result rows and answer; labelled as sample data). Auto-runs the first question when scrolled into view.
-4. `#work`: what Robert does at work (four areas, each with an inline SVG illustration styled by the `.il` classes, using the site colors)
+4. `#work`: what Robert does at work (four areas, each with an illustration made in ChatGPT, cropped to 2:1 as `assets/work-*.webp` (1120w plus a 640w `-sm`))
 5. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
 6. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), then the Ridgeline Cycle Co. bike shop (`#bikeshop`): a poster (captures `assets/bikeshop-store*.webp`) whose "Open the live store" button opens `/bikeshop/` in a new tab. It is not embedded: the simulation needs a full window. Project links open in a new tab.
 7. `#about` (headshot `assets/robert.jpg`, a cartoon placeholder)
