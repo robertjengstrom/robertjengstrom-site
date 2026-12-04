@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ridgeline Cycle Co. live store · Robert Engstrom</title>
+<meta name="description" content="A simulated bike shop where every sale, web order and delivery is an event that updates a live dashboard and a 3D store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the back-office ops wall of a busy Colorado bike shop: sporty, confident, data-first
+   IDEA: a store you can watch, where every truck, shopper and parcel is a row in an event log
+   PICTURE: a cutaway 3D store with trucks, vans and shoppers moving, beside a live scoreboard
+   COLOUR and TYPE: white and graphite grounds, trail red accent, sky blue support; Barlow Condensed + Barlow
+   LAYOUT: header strip, scene + scoreboard, three live charts, then how it is built */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f5,#0f1114);--card:light-dark(#fff,#181b1f);--ink:light-dark(#15181c,#eef0f2);--mute:light-dark(#59626c,#9da6b0);--line:light-dark(#e1e4e7,#2a2f36);--red:light-dark(#d9381e,#ff6a4d);--blue:light-dark(#1f5fb4,#6ea6f2);--ok:light-dark(#2c7a4b,#5cc489);--warn:light-dark(#a86400,#f2b24a);--sky:light-dark(#bcd9ee,#1b2531)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:1400px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mute{color:var(--mute)}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<style>
+.top{padding-bottom:14px}.back{display:inline-block;margin-bottom:10px;color:var(--mute);font-weight:600;text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.2vw,50px);max-width:20ch}.top p{margin:10px 0 4px;max-width:66ch;color:var(--mute)}.top small{color:var(--mute);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--red);margin-bottom:6px}.live i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.2}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.clock{font:700 30px/1 'Barlow Condensed',sans-serif;margin-right:8px;min-width:6.5em}
+</style>
+<div class="wrap">
+  <div>
+    <a class="back" href="/">← robertjengstrom.com</a>
+    <div class="live"><i></i>Live simulation</div>
+    <h1>Ridgeline Cycle Co.: a bike shop as a live data model</h1>
+    <p>Every shopper, online order and delivery truck you see in the store is an event. Each one lands in an event log and rolls up into the scoreboard the moment it happens. Tap a zone or a salesperson to drill in.</p>
+    <small>Fictional shop. All products, people and numbers are simulated in your browser.</small>
+  </div>
+  <div class="ctl" role="group" aria-label="Simulation speed">
+    <span class="clock num" id="clock">Thu 11:15 AM</span>
+    <button data-sp="0" aria-pressed="false">Pause</button>
+    <button data-sp="1" aria-pressed="true">1×</button>
+    <button data-sp="3" aria-pressed="false">3×</button>
+    <button data-sp="8" aria-pressed="false">8×</button>
+  </div>
+</div>
+</header>
+
+<main class="band main">
+<style>
+.main{padding-top:0}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;border-radius:14px;overflow:hidden;background:var(--sky);height:clamp(400px,64vh,660px)}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;min-height:34px;padding:0 11px;border-radius:17px;border:0;background:rgba(18,21,25,.88);color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25);will-change:transform}
+.tag b{font-weight:600;color:#ffb3a3;margin-left:6px}.tag.rep{background:#fff;color:#15181c}.tag.rep b{color:#b52d16}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:#15181c}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.bar>div{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}.bar button{min-height:40px;background:rgba(255,255,255,.94);color:#15181c;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hint{pointer-events:none;position:absolute;top:10px;left:12px;font-size:13px;font-weight:600;color:#15181c;background:rgba(255,255,255,.8);padding:4px 10px;border-radius:12px}
+.side{display:grid;gap:16px}
+#kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.k.big{grid-column:1/-1}
+.k span{display:block;font-size:13px;font-weight:600;color:var(--mute)}.k strong{display:block;font:700 clamp(26px,3vw,34px)/1.1 'Barlow Condensed',sans-serif}.k.big strong{font-size:clamp(40px,5vw,54px);color:var(--red)}
+.k em{font-style:normal;font-size:13px;color:var(--mute)}.up{color:var(--ok)!important}.dn{color:var(--red)!important}
+.feed h2,.charts h2{font-size:24px}.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.fh button{min-height:36px;font-size:13px}
+#feed{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+#feed li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+#feed li.new{animation:flash 1.2s}@keyframes flash{from{background:color-mix(in srgb,var(--red) 18%,transparent)}}
+.chip{font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;white-space:nowrap;color:#fff;background:var(--c,#6b7480)}
+</style>
+<div class="wrap grid">
+  <section id="stage" aria-label="3D store, drag to orbit">
+    <canvas id="cv"></canvas>
+    <div class="load" id="load">Loading the 3D store…</div>
+    <div id="tags"></div>
+    <span class="hint">Drag to orbit · pinch or scroll to zoom</span>
+    <div class="bar">
+      <div><button id="aCust">Send a shopper</button><button id="aWeb">Online order</button><button id="aRush">Rush hour</button><button id="aTruck">Call the truck</button></div>
+      <div><button id="vL" aria-label="Rotate left">⟲</button><button id="vR" aria-label="Rotate right">⟳</button><button id="vIn" aria-label="Zoom in">＋</button><button id="vOut" aria-label="Zoom out">－</button></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div id="kpis"></div>
+    <div class="card feed">
+      <div class="fh"><h2>Event stream</h2><button id="copy">Copy as CSV</button></div>
+      <ul id="feed"></ul>
+    </div>
+  </aside>
+</div>
+</main>
+
+<section class="band charts">
+<style>
+.charts{padding-top:0}.cg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:1020px){.cg{grid-template-columns:minmax(0,1fr)}}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:4px 0 8px}.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.rows{display:grid;gap:12px;margin-top:10px}.row{display:grid;gap:4px}.row .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.track{position:relative;height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:6px}.track .g{opacity:.3}
+#rev text{fill:var(--mute);font:13px Barlow,sans-serif}
+</style>
+<div class="wrap cg">
+  <div class="card"><h2>Revenue today vs. yesterday</h2><div class="lg"><span><i style="background:var(--red)"></i>Today, cumulative</span><span><i style="background:var(--mute)"></i>Yesterday</span></div><div class="fig"><svg id="rev" role="img" aria-label="Cumulative revenue by time of day"></svg></div></div>
+  <div class="card"><h2>Stock vs. target</h2><div class="lg"><span>Solid: on hand · faded: inbound on POs</span></div><div class="rows" id="cats"></div></div>
+  <div class="card"><h2>Sales floor today</h2><div class="lg"><span>Store revenue by salesperson</span></div><div class="rows" id="reps"></div></div>
+</div>
+</section>
+
+<section class="band how">
+<style>
+.how{padding-top:8px}.how h2{font-size:clamp(28px,3vw,38px)}.how>.wrap>p{max-width:70ch;color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0;counter-reset:s}@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:480px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow div{border-left:4px solid var(--red);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px}.flow h3{font-size:22px;margin-bottom:4px}.flow p{margin:0;font-size:15px;color:var(--mute)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5;overflow-x:auto}
+</style>
+<div class="wrap">
+  <h2>How it works</h2>
+  <p>The store and the dashboard never talk to each other directly. Both read from the same event log, the way a Power BI report and an operational app would read from one semantic model.</p>
+  <div class="flow">
+    <div><h3>Generate</h3><p>A minute-by-minute simulator draws shoppers, web orders and supplier deliveries, weighted toward an afternoon peak.</p></div>
+    <div><h3>Log</h3><p>Every action writes one row to an append-only event log: sale, web order, PO, receipt, shipment.</p></div>
+    <div><h3>Model</h3><p>Products, reps and purchase orders act as dimensions. Stock is derived: opening plus received minus sold.</p></div>
+    <div><h3>Render</h3><p>Three.js draws the store from the model; the scoreboard computes its measures from the same rows.</p></div>
+  </div>
+<pre>-- the measures behind the scoreboard, written as they would be in a semantic model
+Revenue Today   = SUMX(FILTER(event_log, event_log[type] IN {"sale","web"} &amp;&amp; event_log[date] = TODAY()), event_log[amount])
+On Hand         = [Opening Stock] + SUM(receipts[qty]) - SUM(sales[qty])
+Reorder Trigger = IF([On Hand] + [On Order] &lt;= dim_product[min_stock], dim_product[reorder_qty])
+vs Yesterday %  = DIVIDE([Revenue Today] - [Revenue Yesterday Same Time], [Revenue Yesterday Same Time])</pre>
+  <p class="mute">Single HTML file: Three.js and plain JavaScript, no backend. Built with Claude Code by <a href="/" style="color:inherit">Robert Engstrom</a>.</p>
+</div>
+</section>
+
+<aside id="dr" role="dialog" aria-modal="false" aria-labelledby="drh" hidden>
+<style>
+#dr[hidden]{display:none}#dr{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.18);z-index:20;display:flex;flex-direction:column}
+#dr header{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 18px 8px}#dr h2{font-size:32px}#dr header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#drb{overflow:auto;padding:4px 18px 24px}
+.dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.dk div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.dk span{display:block;font-size:13px;color:var(--mute)}.dk b{font:700 24px/1.1 'Barlow Condensed',sans-serif}
+#drb table{width:100%;border-collapse:collapse;font-size:14px}#drb th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}#drb td{padding:7px 6px 7px 0;border-bottom:1px solid var(--line)}.r{text-align:right!important}
+#drb h3{font-size:22px;margin:18px 0 6px}.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.pill{font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;border:1px solid currentColor}.pill.OK{color:var(--ok)}.pill.Low{color:var(--warn)}.pill.Out{color:var(--red)}
+@media(max-width:600px){#drb table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<header><div><h2 id="drh">Zone</h2><p id="drs"></p></div><button id="drx" aria-label="Close panel">✕</button></header>
+<div id="drb"></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const $$=v=>money.format(v);const k$=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':$$(v);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const OPEN=600,CLOSE=1140,SIMRATE=3,DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],d0=new Date().getDay();
+const hm=T=>{const m=T%1440,h=Math.floor(m/60);return `${(h+11)%12+1}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const dayName=o=>DAYS[((d0+o)%7+7)%7];
+
+/* ---------- master data ---------- */
+const CAT={Mountain:'#d9381e',Gravel:'#d98b2b',Road:'#1f5fb4','E-bike':'#7b52c9',Kids:'#1f9e8f',Accessories:'#6b7480'};
+const SKU=[
+['MTB-29','Trailhead 29','Mountain',2899,1850,6,3,6],['MTB-EN','Ridge Enduro','Mountain',4499,2950,3,1,4],['MTB-HT','Scout Hardtail','Mountain',1299,780,7,3,6],
+['GRV-GG','Gravel Grinder','Gravel',2199,1400,5,2,5],['GRV-OX','Overland GX','Gravel',3299,2100,3,1,4],
+['RD-AE','Aero SL','Road',3999,2600,3,1,3],['RD-TP','Tempo 105','Road',1799,1100,5,2,5],
+['EB-VT','Volt Trail','E-bike',5499,3700,3,1,3],['EB-CM','Commuter E','E-bike',2999,1950,4,2,4],
+['KD-20','Sprout 20"','Kids',449,260,8,3,8],['KD-12','Balance 12"','Kids',179,90,9,4,10],
+['AC-HM','MIPS helmet','Accessories',129,62,30,10,24],['AC-LT','Light set','Accessories',79,35,28,10,24],['AC-KT','Tube and tool kit','Accessories',39,14,40,12,36],['AC-PM','Floor pump','Accessories',69,31,14,5,12]
+].map(([id,name,cat,price,cost,stock,min,rq])=>({id,name,cat,price,cost,stock,min,rq,w:cat==='Accessories'?9:cat==='Kids'?1.6:cat==='Mountain'?1.5:1}));
+const isBike=s=>s.cat!=='Accessories';
+const REPS=[{id:'maya',name:'Maya Torres',first:'Maya',color:'#d9381e',x:-7.6,z:-2.6},{id:'jonas',name:'Jonas Berg',first:'Jonas',color:'#1f5fb4',x:-3.4,z:-2.2},{id:'priya',name:'Priya Shah',first:'Priya',color:'#d98b2b',x:-6.6,z:2.7}];
+const fresh=()=>({rev:0,units:0,orders:0,items:{}});REPS.forEach(r=>{r.t=fresh();r.week=[]});
+function wpick(list){const tot=list.reduce((a,s)=>a+s.w,0);let x=Math.random()*tot;for(const s of list)if((x-=s.w)<=0)return s;return list[0]}
+const pickSku=()=>{const av=SKU.filter(s=>s.stock>0);return av.length?wpick(av):null};
+const rate=m=>.75+.6*Math.exp(-(((m%1440)/60-15.5)**2)/4);
+
+/* ---------- history: six previous days ---------- */
+function genDay(){let rev=0,store=0;const curve=[];for(let m=OPEN;m<=CLOSE;m++){const f=rate(m);if(Math.random()<.08*f){const s=wpick(SKU),a=s.price*(isBike(s)?1:ri(1,2));rev+=a;store+=a}if(Math.random()<.05*f)rev+=wpick(SKU).price;curve.push(rev)}return{curve,store,total:rev}}
+let yday;for(let d=0;d<6;d++){yday=genDay();const w=REPS.map(()=>rnd(.7,1.3)),ws=w.reduce((a,b)=>a+b);REPS.forEach((r,i)=>r.week.push(Math.round(yday.store*w[i]/ws)))}
+
+/* ---------- state ---------- */
+const newToday=()=>({rev:0,store:0,online:0,so:0,oo:0,units:0,curve:[]});
+const S={T:OPEN,day:0,speed:1,today:newToday(),yday:{curve:yday.curve,total:yday.total},log:[],seq:0,pos:[],po:1041,ord:5300,packQ:[],online:[],shipped:0,lastShip:OPEN,txns:[],recv:[],load:[],truck:'idle',van:'idle'};
+function log(type,text,amt,s,q){S.log.unshift({T:S.T,day:S.day,type,text,amt,sku:s?s.id:'',q:q||''});S.seq++;if(S.log.length>300)S.log.pop()}
+const onOrder=s=>S.pos.filter(p=>p.s===s&&p.st!=='Received').reduce((a,p)=>a+p.q,0);
+function reorder(s){if(s.stock+onOrder(s)<=s.min){const p={id:'PO-'+(++S.po),s,q:s.rq,eta:S.T+ri(35,80),st:'In transit'};S.pos.push(p);log('po',`${p.id} to supplier: ${p.q} × ${s.name}`,-p.q*s.cost,s,p.q)}}
+function sale(ch,s,q,rep){
+  if(!s||s.stock<q)return false;
+  s.stock-=q;const amt=s.price*q,t=S.today;t.rev+=amt;t.units+=q;
+  if(ch==='store'){t.store+=amt;t.so++;Object.assign(rep.t,{rev:rep.t.rev+amt,units:rep.t.units+q,orders:rep.t.orders+1});rep.t.items[s.name]=(rep.t.items[s.name]||0)+q;S.txns.unshift({T:S.T,s,q,amt,rep});if(S.txns.length>60)S.txns.pop();log('sale',`${rep.first} sold ${q>1?q+' × ':''}${s.name}`,amt,s,q)}
+  else{t.online+=amt;t.oo++;const o={id:'W-'+(++S.ord),T:S.T,s,q,amt,st:'Packing'};S.online.unshift(o);if(S.online.length>60)S.online.pop();S.packQ.push(o);log('web',`Order ${o.id}: ${q>1?q+' × ':''}${s.name}`,amt,s,q)}
+  reorder(s);sync();return true}
+const webOrder=()=>{const s=pickSku();if(s)sale('web',s,isBike(s)?1:ri(1,2))};
+
+/* ---------- timers and movers ---------- */
+const timers=[],movers=[];const after=(s,fn)=>timers.push({s,fn});
+function move(o,pts,spd,done,face){movers.push({o,pts:pts.map(p=>p.length===2?new THREE.Vector3(p[0],o.position.y,p[1]):new THREE.Vector3(p[0],p[1],p[2])),i:0,spd,done,face})}
+const walk=(o,pts,done)=>move(o,pts,3.2,done,1),drive=(o,pts,done,spd=9)=>move(o,pts,spd,done,1);
+function step(dt){
+  for(let i=timers.length-1;i>=0;i--){const t=timers[i];if((t.s-=dt)<=0){timers.splice(i,1);t.fn()}}
+  for(let i=movers.length-1;i>=0;i--){const m=movers[i],o=m.o,tg=m.pts[m.i],d=tg.clone().sub(o.position),L=d.length(),st=m.spd*dt;
+    if(m.face&&Math.hypot(d.x,d.z)>.02){let a=Math.atan2(d.x,d.z)-o.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));o.rotation.y+=a*Math.min(1,dt*8)}
+    if(L<=st){o.position.copy(tg);if(++m.i>=m.pts.length){movers.splice(i,1);m.done&&m.done()}}else o.position.addScaledVector(d,st/L)}
+}
+
+/* ---------- 3D world ---------- */
+let G=null,scene,cam,R,TR,VAN,hemi,sun,groundM,lamps=[];const bikeShow=[],slots=[],pkgs=[],SHIRTS=['#2a9d8f','#e9c46a','#264653','#8d5a97','#f4a261','#5b8e7d','#c44536','#3d5a80'];
+const matC={};const mat=(c,o)=>o?new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o)):matC[c]||(matC[c]=new THREE.MeshStandardMaterial({color:c,roughness:.82}));
+function mesh(geo,m,x,y,z,par){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||scene).add(o);return o}
+const box=(w,h,d,c,x,y,z,par)=>mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?mat(c):c,x,y,z,par);
+const cyl=(r1,r2,h,c,x,y,z,par,n=12)=>mesh(new THREE.CylinderGeometry(r1,r2,h,n),typeof c==='string'?mat(c):c,x,y,z,par);
+const group=(par,zone,x=0,z=0)=>{const g=new THREE.Group();g.position.set(x,0,z);if(zone)g.userData.zone=zone;(par||scene).add(g);return g};
+function seg(g,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),m);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());c.castShadow=true;g.add(c)}
+function bike(color,sc=1){const g=new THREE.Group(),wm=mat('#1c1e21'),fm=mat(color);
+  for(const z of [-.52,.52]){const w=new THREE.Mesh(new THREE.TorusGeometry(.33,.045,8,22),wm);w.rotation.y=Math.PI/2;w.position.set(0,.37,z);w.castShadow=true;g.add(w)}
+  const rh=[0,.37,-.52],fh=[0,.37,.52],bb=[0,.33,-.04],st=[0,.8,-.2],ht=[0,.8,.4],hb=[0,.63,.44];
+  seg(g,bb,st,.035,fm);seg(g,st,ht,.035,fm);seg(g,bb,hb,.04,fm);seg(g,rh,bb,.025,fm);seg(g,rh,[0,.74,-.18],.025,fm);seg(g,hb,fh,.03,fm);seg(g,ht,[0,.92,.36],.03,wm);
+  seg(g,[-.24,.92,.36],[.24,.92,.36],.025,wm);box(.11,.04,.26,'#1c1e21',0,.84,-.22,g);g.scale.setScalar(sc);return g}
+function person(shirt){const g=new THREE.Group();cyl(.09,.08,.78,'#2b2f36',-.1,.39,0,g,8);cyl(.09,.08,.78,'#2b2f36',.1,.39,0,g,8);cyl(.21,.25,.72,shirt,0,1.14,0,g);mesh(new THREE.SphereGeometry(.17,14,10),mat('#d8a985'),0,1.67,0,g);return g}
+
+function build(){
+  R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();scene.background=new THREE.Color('#bcd9ee');scene.fog=new THREE.Fog('#bcd9ee',70,170);
+  cam=new THREE.PerspectiveCamera(40,1,.1,400);
+  hemi=new THREE.HemisphereLight('#ffffff','#6f7f60',.8);scene.add(hemi);
+  sun=new THREE.DirectionalLight('#fff3dc',.95);sun.position.set(22,38,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:30,bottom:-30,far:120});sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+  groundM=mat('#9cb87a',{});const gr=new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundM);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  // road, sidewalk, apron, driveway
+  box(260,.04,7,'#474c53',0,.02,15.5);for(let x=-120;x<120;x+=6)box(2.6,.05,.18,'#e8e2c8',x,.03,15.5);
+  box(260,.06,2.2,'#d2cdc2',0,.03,10.6);box(23,.05,2.4,'#c3c0b8',1,.03,8.3);box(7,.05,20,'#b9b6ae',16.5,.025,2.6);
+  // store floor, walls
+  const store=group(null);
+  box(20,.2,14,'#d8c7a8',0,.1,0,store);box(7,.22,14,'#b9bec4',6.5,.11,0);
+  const wall='#ece7dd',trim='#2b2f36';
+  box(20.5,3.4,.3,wall,0,1.7,-7,store);box(.3,3.4,14,wall,-10.1,1.7,0,store);
+  box(.3,3.4,5,wall,10.1,1.7,-4.5,store);box(.3,3.4,5,wall,10.1,1.7,4.5,store);box(.3,1,4,wall,10.1,2.9,0,store);
+  box(.3,2.6,7,wall,3,1.3,-3.5,store);
+  for(const [a,b] of [[-10,-3],[-1,6.4],[8,10.2]]){box(b-a,.9,.3,wall,(a+b)/2,.45,7,store);const gl=new THREE.Mesh(new THREE.BoxGeometry(b-a,1.6,.08),mat('#a9d3ec',{transparent:true,opacity:.22,roughness:.1}));gl.position.set((a+b)/2,1.7,7);store.add(gl)}
+  box(20.5,.12,.4,trim,0,3.45,-7,store);box(.4,.12,14,trim,-10.1,3.45,0,store);
+  // sign
+  const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');x.fillStyle='#15181c';x.fillRect(0,0,1024,160);x.fillStyle='#fff';x.font='700 92px "Barlow Condensed", Arial Narrow, sans-serif';x.textBaseline='middle';x.fillText('RIDGELINE CYCLE CO.',40,84);x.fillStyle='#d9381e';x.fillRect(880,40,100,80);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.12),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(-3.8,2.55,-6.83);scene.add(sg);
+  // showroom
+  const show=group(null,'showroom');
+  SKU.filter(isBike).forEach((s,i)=>{const b=bike(CAT[s.cat],s.cat==='Kids'?(s.id==='KD-12'?.55:.72):1);b.position.set(-9.2+i*1.02,.2,-5.7);show.add(b);bikeShow.push({s,b})});
+  box(.5,1.9,5.2,'#5a4632',-9.6,1.15,2.6,show);
+  for(let i=0;i<8;i++){const h=mesh(new THREE.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI/2),mat(pick(['#d9381e','#1f5fb4','#f2f2f2','#2b2f36'])),-9.25,1.55,.6+i*.58,show);h.castShadow=true}
+  for(let i=0;i<6;i++)box(.3,.22,.4,pick(['#e9c46a','#2a9d8f','#2b2f36']),-9.25,.75,.8+i*.75,show);
+  box(3.2,.12,1.6,'#3b3f45',-2.2,.32,1.2,show);const ib=bike('#d9381e');ib.position.set(-2.2,.38,1.2);ib.rotation.y=Math.PI/2;show.add(ib);
+  // reps
+  REPS.forEach(r=>{const g=group(null,'rep',r.x,r.z);g.userData.rep=r.id;g.position.y=.2;const p=person(r.color);g.add(p);r.p=p;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,6,28),new THREE.MeshBasicMaterial({color:r.color}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);r.ring=ring;r.g=g;g.rotation.y=.4});
+  // register
+  const reg=group(null,'register');box(2.6,1.05,.8,'#2b2f36',0,.72,3,reg);box(.55,.4,.06,'#15181c',.4,1.45,2.9,reg);box(.2,.2,.2,'#15181c',.4,1.3,2.95,reg);
+  const clerk=person('#15181c');clerk.position.set(0,.2,2.1);reg.add(clerk);
+  // warehouse shelving and stock boxes
+  const wh=group(null,'warehouse');
+  for(const z of [-6.3,-3.9,-1.5]){for(const y of [.32,1.12,1.92])box(5.9,.06,.8,'#7c8590',6.7,y,z,wh);for(const xx of [3.8,9.6])for(const dz of [-.36,.36])box(.06,2.4,.06,'#4b525a',xx,1.3,z+dz,wh)}
+  const cb=mat('#c89b62');for(const y of [.58,1.38,2.18])for(const z of [-6.3,-3.9,-1.5])for(let i=0;i<8;i++){const b=mesh(new THREE.BoxGeometry(.62,.44,.6),cb,4.15+i*.72,y,z,wh);slots.push(b)}
+  // dock
+  const dock=group(null,'dock');box(2.2,1.1,6,'#8d949b',11.3,.55,0,dock);box(.2,.4,6,'#f2b24a',12.35,1.05,0,dock);box(4.4,.08,4.2,'#3a3f45',10.2,3.15,0,dock);
+  // packing station
+  const pk=group(null,'online');box(2.4,.9,1.2,'#9d7650',7.4,.55,5,pk);box(.06,1.4,1.2,'#4b525a',8.6,.9,5,pk);
+  for(let i=0;i<6;i++){const p=mesh(new THREE.BoxGeometry(.42,.3,.36),mat('#d9b27c'),6.6+(i%3)*.55,1.17+Math.floor(i/3)*.31,5,pk);p.visible=false;pkgs.push(p)}
+  // truck and van
+  TR=group(null,'dock');const tb=box(2.4,2.5,5.2,'#f3f3f1',0,1.85,-.9,TR);box(2.42,.35,5.22,'#d9381e',0,1.2,-.9,TR);box(2.3,1.7,1.7,'#d9381e',0,1.35,2.6,TR);box(2.1,.7,.05,'#2a3440',0,1.75,3.46,TR);
+  for(const [wx,wz] of [[-1.2,-2.6],[1.2,-2.6],[-1.2,-1.2],[1.2,-1.2],[-1.2,2.5],[1.2,2.5]]){const w=cyl(.45,.45,.35,'#15181c',wx,.45,wz,TR,14);w.rotation.z=Math.PI/2}
+  TR.visible=false;tb.userData.zone='dock';
+  VAN=group(null,'online');box(1.9,1.9,4,'#1f5fb4',0,1.25,0,VAN);box(1.92,.4,1,'#f3f3f1',0,1.65,-1.2,VAN);box(1.7,.6,.05,'#2a3440',0,1.6,2.01,VAN);
+  for(const [wx,wz] of [[-.95,-1.3],[.95,-1.3],[-.95,1.3],[.95,1.3]]){const w=cyl(.36,.36,.3,'#15181c',wx,.36,wz,VAN,14);w.rotation.z=Math.PI/2}
+  VAN.position.set(8.5,0,8.6);VAN.rotation.y=Math.PI/2;
+  // interior lights for night mode
+  for(const [lx,lz] of [[-5,0],[6,-2]]){const l=new THREE.PointLight('#ffe2b0',.2,22);l.position.set(lx,3,lz);scene.add(l);lamps.push(l)}
+  // mountains and trees
+  for(const [mx,mz,h,r] of [[-70,-75,26,30],[-30,-85,34,34],[10,-80,24,26],[45,-90,38,36],[85,-75,24,28],[-105,-60,20,24]]){cyl(0,r,h,'#7d8896',mx,h/2,mz,null,7);cyl(0,r*.32,h*.32,'#f4f6f8',mx,h*.84,mz,null,7)}
+  for(let n=0;n<60;){const tx=rnd(-60,60),tz=rnd(-45,40);if((tx>-13&&tx<22&&tz>-10&&tz<22)||(tz>8&&tz<20))continue;n++;const s=rnd(.8,1.5);cyl(.15,.2,1,'#6b4f35',tx,.5,tz,null,6);cyl(0,1.1*s,3*s,pick(['#2f5d3a','#3b6b45','#2a4f35']),tx,1+1.5*s,tz,null,8)}
+  G=1;theme();sync();$('#load').remove();
+}
+
+/* ---------- camera ---------- */
+const tgt={x:1.5,y:0,z:2};let th=.6,ph=.98,rad=46;
+function place(){cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt.x,tgt.y,tgt.z)}
+function size(){if(!G)return;const st=$('#stage'),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();place()}
+
+/* ---------- sync scene to data ---------- */
+function sync(){if(!G)return;
+  bikeShow.forEach(({s,b})=>b.visible=s.stock>0);
+  const n=SKU.filter(isBike).reduce((a,s)=>a+s.stock,0);slots.forEach((b,i)=>b.visible=i<n);
+  pkgs.forEach((p,i)=>p.visible=i<S.packQ.length)}
+
+/* ---------- actors ---------- */
+const crowd=[];
+function customer(){
+  if(crowd.length>=7)return;const rep=pick(REPS),s=pickSku();if(!s)return;const q=isBike(s)?1:ri(1,2);
+  if(!G){after(rnd(2,4),()=>sale('store',s,q,rep));return}
+  const p=person(pick(SHIRTS));p.position.set(-27,.06,10.6);scene.add(p);crowd.push(p);
+  const spot=[rep.x+rnd(-.35,.35),rep.z+1.05];
+  walk(p,[[-2,10.6],[-2,6.2],[-2,4.5],spot],()=>{rep.busy=1;rep.g.rotation.y=Math.atan2(p.position.x-rep.x,p.position.z-rep.z);
+    after(rnd(1.4,2.6),()=>{rep.busy=0;walk(p,[[rnd(-.6,.6),4.05]],()=>after(.9,()=>{
+      const sk=s.stock>=q?s:pickSku();const ok=sk&&sale('store',sk,isBike(sk)?1:q,rep);
+      if(ok&&isBike(sk)){const b=bike(CAT[sk.cat],sk.cat==='Kids'?.65:1);b.position.set(.6,0,0);p.add(b)}
+      walk(p,[[-2,4.6],[-2,6.2],[-2,10.6],[30,10.6]],()=>{scene.remove(p);crowd.splice(crowd.indexOf(p),1)})}))})});
+}
+function truckCheck(force){
+  if(S.truck!=='idle')return;const due=S.pos.filter(p=>p.st==='In transit'&&(force||p.eta<=S.T));if(!due.length)return;
+  due.forEach(p=>p.st='Arriving');S.load=due;S.truck='arriving';log('truck',`Truck inbound with ${due.length} PO${due.length>1?'s':''}`,null);
+  if(!G){after(2,unload);return}
+  TR.position.set(-80,0,17);TR.rotation.y=Math.PI/2;TR.visible=true;drive(TR,[[15,17],[15,0]],unload);
+}
+function unload(){S.truck='unloading';S.load.forEach(p=>p.st='Unloading');
+  if(!G){receive();return}
+  const n=Math.min(10,S.load.reduce((a,p)=>a+p.q,0));let left=n;
+  for(let i=0;i<n;i++)after(i*.4,()=>{const b=box(.62,.44,.6,'#c89b62',13.7,1.5,1.2);move(b,[[12.2,1.4,.4],[10.4,1.2,0],[7.5,1.1,-1.5]],4.5,()=>{scene.remove(b);if(--left===0)receive()})})}
+function receive(){
+  S.load.forEach(p=>{p.st='Received';p.rt=S.T;p.s.stock+=p.q;S.recv.unshift(p);log('recv',`${p.id} received: ${p.q} × ${p.s.name}`,null,p.s,p.q)});
+  S.load=[];S.pos=S.pos.filter(p=>p.st!=='Received');sync();S.truck='leaving';
+  if(!G){S.truck='idle';return}
+  after(.5,()=>drive(TR,[[15,-4.5],[18.5,-4.5],[18.5,14],[-85,14]],()=>{TR.visible=false;S.truck='idle'}))}
+function vanCheck(){
+  if(S.van!=='idle'||!S.packQ.length||(S.packQ.length<3&&S.T-S.lastShip<40))return;
+  const batch=S.packQ.splice(0);S.van='loading';sync();
+  const go=()=>{batch.forEach(o=>o.st='Shipped');S.shipped+=batch.length;S.lastShip=S.T;log('ship',`Van out with ${batch.length} web order${batch.length>1?'s':''}`,null);
+    if(!G){S.van='idle';return}
+    S.van='out';drive(VAN,[[11,8.6],[12.6,17],[85,17]],()=>after(rnd(3,6),()=>{VAN.position.set(85,0,14);drive(VAN,[[9,14],[6.4,8.6],[8.5,8.6]],()=>S.van='idle',10)}),10)};
+  if(!G){go();return}
+  let left=Math.min(batch.length,6);const n=left;
+  for(let i=0;i<n;i++)after(i*.3,()=>{const b=box(.42,.3,.36,'#d9b27c',7,1.2,5);move(b,[[7.2,1.2,7.1],[8.5,1.4,8.6]],4,()=>{scene.remove(b);if(--left===0)go()})})}
+function minute(){
+  const m=S.T%1440;if(m>=CLOSE){closeDay();return}
+  const f=rate(m);if(Math.random()<.08*f)customer();if(Math.random()<.05*f)webOrder();
+  S.today.curve[m-OPEN]=S.today.rev;truckCheck();vanCheck()}
+function closeDay(){
+  const c=S.today.curve;for(let i=0;i<=CLOSE-OPEN;i++)if(c[i]==null)c[i]=i?c[i-1]:0;c[CLOSE-OPEN]=S.today.rev;
+  S.yday={curve:c.slice(),total:S.today.rev};REPS.forEach(r=>{r.week.shift();r.week.push(r.t.rev);r.t=fresh()});
+  S.day++;S.T=S.day*1440+OPEN;S.today=newToday();S.txns=[];S.recv=[];S.shipped=0;S.lastShip=S.T;S.online=S.online.filter(o=>o.st==='Packing');
+  log('info',`${dayName(S.day)}: doors open`,null)}
+
+/* ---------- seed the morning so the board is never empty ---------- */
+for(;S.T<OPEN+75;S.T++){const f=rate(S.T);if(Math.random()<.08*f){const s=pickSku();s&&sale('store',s,isBike(s)?1:ri(1,2),pick(REPS))}if(Math.random()<.05*f)webOrder();S.today.curve[S.T-OPEN]=S.today.rev}
+S.packQ.splice(0,Math.max(0,S.packQ.length-2)).forEach(o=>{o.st='Shipped';S.shipped++});
+S.pos.forEach(p=>p.eta=Math.min(p.eta,S.T+ri(6,30)));
+if(!S.pos.length){const s=SKU[11];S.pos.push({id:'PO-'+(++S.po),s,q:s.rq,eta:S.T+6,st:'In transit'})}
+
+/* ---------- labels over the scene ---------- */
+const TAGS=[{z:'showroom',t:'Showroom',p:[-5,3.9,-5.6]},{z:'warehouse',t:'Warehouse',p:[6.7,3.4,-3.9]},{z:'dock',t:'Receiving dock',p:[11.4,3.6,0]},{z:'register',t:'Register',p:[-.2,2.6,3]},{z:'online',t:'Online orders',p:[7.4,2.1,5]},...REPS.map(r=>({z:'rep',rep:r.id,t:r.first,p:[r.x,2.55,r.z],r}))];
+TAGS.forEach(t=>{const b=document.createElement('button');b.className='tag'+(t.r?' rep':'');b.innerHTML=`${esc(t.t)}<b></b>`;b.onclick=()=>openD(t.z,t.rep);$('#tags').appendChild(b);t.el=b;t.b=b.querySelector('b')});
+function tags(){const st=$('#stage'),W=st.clientWidth,H=st.clientHeight,v=new THREE.Vector3();
+  TAGS.forEach(t=>{v.set(t.p[0],t.p[1],t.p[2]).project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1){t.el.style.display='none';return}t.el.style.display='';t.el.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px) translate(-50%,-100%)`})}
+
+/* ---------- scoreboard ---------- */
+const TYPES={sale:['Store sale','#d9381e'],web:['Online','#1f5fb4'],po:['PO','#a86400'],recv:['Received','#2c7a4b'],truck:['Truck','#59626c'],ship:['Shipped','#7b52c9'],info:['Store','#59626c']};
+let feedSeq=-1;
+function stats(){const bikes=SKU.filter(isBike).reduce((a,s)=>a+s.stock,0),val=SKU.reduce((a,s)=>a+s.stock*s.cost,0),open=S.pos.filter(p=>p.st!=='Received');return{bikes,val,open,inb:open.reduce((a,p)=>a+p.q,0),low:SKU.filter(s=>s.stock<=s.min).length}}
+function ui(){
+  const t=S.today,i=clamp(S.T%1440-OPEN,0,CLOSE-OPEN),yd=S.yday.curve[i]||0,dl=yd?(t.rev-yd)/yd:0,x=stats(),orders=t.so+t.oo;
+  $('#clock').textContent=`${dayName(S.day)} ${hm(S.T)}`;
+  $('#kpis').innerHTML=`<div class="k big"><span>Revenue today</span><strong class="num">${$$(t.rev)}</strong><em class="${dl>=0?'up':'dn'}">${dl>=0?'▲':'▼'} ${Math.abs(dl*100).toFixed(0)}% vs. yesterday at this time (${k$(yd)})</em></div>
+  <div class="k"><span>Orders</span><strong class="num">${orders}</strong><em>${t.so} in store · ${t.oo} online</em></div>
+  <div class="k"><span>Units sold</span><strong class="num">${t.units}</strong><em>avg ticket ${orders?$$(t.rev/orders):'–'}</em></div>
+  <div class="k"><span>Bikes in stock</span><strong class="num">${x.bikes}</strong><em>${$$(x.val)} inventory at cost</em></div>
+  <div class="k"><span>Inbound</span><strong class="num">${x.inb} units</strong><em>${x.open.length} open PO${x.open.length===1?'':'s'} · truck ${S.truck==='idle'?'at supplier':S.truck}</em></div>`;
+  if(feedSeq!==S.seq){feedSeq=S.seq;$('#feed').innerHTML=S.log.slice(0,16).map((e,j)=>{const ty=TYPES[e.type];return `<li class="${j===0?'new':''}"><span class="num mute">${hm(e.T)}</span><span class="chip" style="--c:${ty[1]}">${ty[0]}</span><span>${esc(e.text)}</span><span class="num ${e.amt<0?'mute':''}">${e.amt==null?'':e.amt<0?'−'+$$(-e.amt):$$(e.amt)}</span></li>`}).join('')}
+  TAGS.forEach(g=>{g.b.textContent=g.z==='dock'?(x.open.length?`${x.inb} inbound`:''):g.z==='online'?(S.packQ.length?`${S.packQ.length} to pack`:''):g.z==='showroom'?(x.low?`${x.low} low`:''):g.z==='warehouse'?`${x.bikes} bikes`:g.r?k$(g.r.t.rev):''});
+  if(cur)fillD();
+}
+function charts(){
+  const s=$('#rev'),W=s.clientWidth,H=s.clientHeight;
+  if(W){const p={l:48,r:14,t:14,b:26},n=CLOSE-OPEN,yc=S.yday.curve,tc=S.today.curve,now=clamp(S.T%1440-OPEN,0,n),max=Math.max(yc[n]||1,S.today.rev)*1.08;
+    const X=k=>p.l+k/n*(W-p.l-p.r),Y=v=>H-p.b-v/max*(H-p.t-p.b);
+    const path=(c,to)=>{let d='',v=0;for(let k=0;k<=to;k+=3){v=c[k]??v;d+=(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)}return d};
+    let g='';for(let j=0;j<=4;j++){const v=max*j/4;g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${p.l-8}" y="${Y(v)+4}" text-anchor="end">${j?k$(v):'$0'}</text>`}
+    const stp=W<520?3:2;for(let h=10;h<=19;h+=stp)g+=`<text x="${X((h-10)*60)}" y="${H-6}" text-anchor="middle">${(h+11)%12+1}${h<12?'a':'p'}</text>`;
+    const tv=S.today.rev;
+    s.innerHTML=g+`<path d="${path(yc,n)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(tc,now)}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(now)}" cy="${Y(tv)}" r="5" fill="var(--red)"/>`;
+    s.style.color='var(--ink)'}
+  const cats=Object.keys(CAT).map(c=>{const ss=SKU.filter(s=>s.cat===c);return{c,on:ss.reduce((a,s)=>a+s.stock,0),oo:ss.reduce((a,s)=>a+onOrder(s),0),tg:ss.reduce((a,s)=>a+s.min+s.rq,0)}});
+  $('#cats').innerHTML=cats.map(o=>`<div class="row"><div class="t"><span>${o.c}</span><span class="num mute">${o.on} on hand${o.oo?` · ${o.oo} inbound`:''}</span></div><div class="track"><i class="g" style="width:${Math.min(100,(o.on+o.oo)/o.tg*100)}%;background:${CAT[o.c]}"></i><i style="width:${Math.min(100,o.on/o.tg*100)}%;background:${CAT[o.c]}"></i></div></div>`).join('');
+  const mx=Math.max(1,...REPS.map(r=>r.t.rev));
+  $('#reps').innerHTML=REPS.map(r=>`<div class="row"><div class="t"><span>${r.name}</span><span class="num">${$$(r.t.rev)} <span class="mute">· ${r.t.orders} sales</span></span></div><div class="track"><i style="width:${r.t.rev/mx*100}%;background:${r.color}"></i></div></div>`).join('')+`<button id="repMore" style="justify-self:start">Open a rep's week</button>`;
+  $('#repMore').onclick=()=>openD('rep',REPS[0].id);
+}
+
+/* ---------- drill-in panel ---------- */
+let cur=null;
+const mini=(l,v)=>`<div><span>${l}</span><b class="num">${v}</b></div>`;
+const stTxt=s=>s.stock===0?'Out':s.stock<=s.min?'Low':'OK';
+const VIEWS={
+  showroom:()=>{const x=stats(),retail=SKU.reduce((a,s)=>a+s.stock*s.price,0);return['Showroom inventory','Every product on the floor and in back, updated with each sale and delivery.',
+    `<div class="dk">${mini('Bikes on hand',x.bikes)}${mini('Low or out',x.low)}${mini('Retail value',k$(retail))}</div><table class="stack"><thead><tr><th>Product</th><th>Category</th><th class="r">Price</th><th class="r">On hand</th><th class="r">Inbound</th><th>Status</th></tr></thead><tbody>${SKU.map(s=>{const st=stTxt(s);return `<tr><td>${esc(s.name)}</td><td><i class="sw" style="background:${CAT[s.cat]}"></i>${s.cat}</td><td class="r num">${$$(s.price)}</td><td class="r num">${s.stock}</td><td class="r num">${onOrder(s)||'–'}</td><td><span class="pill ${st}">${st}</span></td></tr>`}).join('')}</tbody></table>`]},
+  warehouse:()=>{const x=stats();return['Warehouse','Back stock by category. Each carton on the shelves is one bike.',
+    `<div class="dk">${mini('Bikes',x.bikes)}${mini('At cost',k$(x.val))}${mini('Inbound',x.inb)}</div><table class="stack"><thead><tr><th>Category</th><th class="r">On hand</th><th class="r">Inbound</th><th class="r">Value at cost</th></tr></thead><tbody>${Object.keys(CAT).map(c=>{const ss=SKU.filter(s=>s.cat===c);return `<tr><td><i class="sw" style="background:${CAT[c]}"></i>${c}</td><td class="r num">${ss.reduce((a,s)=>a+s.stock,0)}</td><td class="r num">${ss.reduce((a,s)=>a+onOrder(s),0)||'–'}</td><td class="r num">${$$(ss.reduce((a,s)=>a+s.stock*s.cost,0))}</td></tr>`}).join('')}</tbody></table>`]},
+  dock:()=>{const x=stats(),msg={idle:'Dock is clear. The next truck leaves the supplier as soon as a PO is due.',arriving:'A truck is on its way in.',unloading:'Unloading now: cartons are moving to the warehouse.',leaving:'Truck is pulling out.'}[S.truck];
+    return['Receiving dock',msg,`<div class="dk">${mini('Open POs',x.open.length)}${mini('Units inbound',x.inb)}${mini('Received today',S.recv.reduce((a,p)=>a+p.q,0))}</div><h3>Incoming shipments</h3>${x.open.length?`<table class="stack"><thead><tr><th>PO</th><th>Item</th><th class="r">Qty</th><th class="r">Cost</th><th>ETA</th></tr></thead><tbody>${x.open.map(p=>`<tr><td class="num">${p.id}</td><td>${esc(p.s.name)}</td><td class="r num">${p.q}</td><td class="r num">${$$(p.q*p.s.cost)}</td><td class="num">${p.st==='In transit'?hm(Math.max(p.eta,S.T)):p.st}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing on order. Stock is above every reorder point.</p>'}<h3>Received today</h3>${S.recv.length?`<table class="stack"><thead><tr><th>Time</th><th>PO</th><th>Item</th><th class="r">Qty</th></tr></thead><tbody>${S.recv.slice(0,15).map(p=>`<tr><td class="num">${hm(p.rt)}</td><td class="num">${p.id}</td><td>${esc(p.s.name)}</td><td class="r num">${p.q}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">No deliveries yet today.</p>'}`]},
+  register:()=>{const t=S.today;return['Register','In-store transactions today, newest first.',`<div class="dk">${mini('Store sales',t.so)}${mini('Store revenue',k$(t.store))}${mini('Avg ticket',t.so?$$(t.store/t.so):'–')}</div><table class="stack"><thead><tr><th>Time</th><th>Item</th><th>Rep</th><th class="r">Amount</th></tr></thead><tbody>${S.txns.slice(0,20).map(x=>`<tr><td class="num">${hm(x.T)}</td><td>${x.q>1?x.q+' × ':''}${esc(x.s.name)}</td><td>${esc(x.rep.first)}</td><td class="r num">${$$(x.amt)}</td></tr>`).join('')}</tbody></table>`]},
+  online:()=>{const t=S.today;return['Online orders',S.van==='idle'?'Van is parked at the door. It leaves once three orders are packed, or every 40 minutes.':'The delivery van is out on a run.',`<div class="dk">${mini('Web orders',t.oo)}${mini('Waiting to pack',S.packQ.length)}${mini('Shipped today',S.shipped)}</div><table class="stack"><thead><tr><th>Order</th><th>Time</th><th>Item</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>${S.online.slice(0,20).map(o=>`<tr><td class="num">${o.id}</td><td class="num">${hm(o.T)}</td><td>${o.q>1?o.q+' × ':''}${esc(o.s.name)}</td><td class="r num">${$$(o.amt)}</td><td>${o.st}</td></tr>`).join('')}</tbody></table>`]},
+  rep:id=>{const r=REPS.find(x=>x.id===id)||REPS[0],t=r.t,wk=[...r.week,t.rev],mx=Math.max(1,...wk),top=Object.entries(t.items).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    return[r.name,`Sales floor · ${r.busy?'with a customer now':'available'}`,`<div class="dk">${mini('Today',k$(t.rev))}${mini('Sales',t.orders)}${mini('Avg ticket',t.orders?$$(t.rev/t.orders):'–')}</div>
+    <h3>Last 7 days</h3><div class="rows">${wk.map((v,j)=>`<div class="row"><div class="t"><span>${j===6?'Today':dayName(S.day-6+j)}</span><span class="num">${$$(v)}</span></div><div class="track"><i style="width:${v/mx*100}%;background:${r.color};opacity:${j===6?1:.55}"></i></div></div>`).join('')}</div>
+    <p class="mute">Week to date: <b class="num">${$$(wk.reduce((a,b)=>a+b,0))}</b></p>
+    <h3>Top sellers today</h3>${top.length?`<table><tbody>${top.map(([n,q])=>`<tr><td>${esc(n)}</td><td class="r num">${q} sold</td></tr>`).join('')}</tbody></table>`:'<p class="mute">No sales yet today.</p>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${REPS.filter(x=>x!==r).map(x=>`<button data-rep="${x.id}">${esc(x.first)}</button>`).join('')}</div>`]}
+};
+function fillD(){const [h,s,b]=VIEWS[cur.z](cur.rep);$('#drh').textContent=h;$('#drs').textContent=s;const d=$('#drb'),y=d.scrollTop;d.innerHTML=b;d.scrollTop=y;d.querySelectorAll('[data-rep]').forEach(bt=>bt.onclick=()=>openD('rep',bt.dataset.rep))}
+function openD(z,rep){cur={z,rep};fillD();const d=$('#dr');if(d.hidden){d.hidden=false;$('#drx').focus()}}
+function closeD(){cur=null;$('#dr').hidden=true}
+$('#drx').onclick=closeD;addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+
+/* ---------- controls ---------- */
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#aCust').onclick=()=>customer();$('#aWeb').onclick=()=>webOrder();
+$('#aRush').onclick=()=>{for(let i=0;i<5;i++)after(i*.9,customer)};
+$('#aTruck').onclick=()=>{if(!S.pos.some(p=>p.st==='In transit')){const s=SKU.filter(isBike).sort((a,b)=>a.stock/a.rq-b.stock/b.rq)[0];S.pos.push({id:'PO-'+(++S.po),s,q:s.rq,eta:S.T,st:'In transit'});log('po',`PO-${S.po} expedited: ${s.rq} × ${s.name}`,-s.rq*s.cost,s,s.rq)}truckCheck(true)};
+$('#copy').onclick=async e=>{const rows=S.log.slice(0,50).map(x=>[dayName(x.day),hm(x.T),x.type,x.sku,x.q,x.amt??'','"'+x.text.replace(/"/g,'""')+'"'].join(','));try{await navigator.clipboard.writeText('day,time,type,sku,qty,amount,description\n'+rows.join('\n'));e.target.textContent='Copied 50 rows'}catch{e.target.textContent='Copy blocked here'}setTimeout(()=>e.target.textContent='Copy as CSV',1800)};
+const nudge=(dt,dr)=>{th+=dt;rad=clamp(rad*dr,16,95);if(G)place()};
+$('#vL').onclick=()=>nudge(-.35,1);$('#vR').onclick=()=>nudge(.35,1);$('#vIn').onclick=()=>nudge(0,.85);$('#vOut').onclick=()=>nudge(0,1.18);
+
+function theme(){if(!G)return;const t=document.documentElement.dataset.theme,dk=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches,sky=dk?'#1b2531':'#bcd9ee';
+  scene.background.set(sky);scene.fog.color.set(sky);hemi.intensity=dk?.42:.8;sun.intensity=dk?.32:.95;groundM.color.set(dk?'#3f4c38':'#9cb87a');lamps.forEach(l=>l.intensity=dk?1.1:.2)}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+
+/* ---------- boot ---------- */
+{const fail=()=>{G=null;$('#tags').hidden=true;const L=$('#load');if(L)L.textContent='3D view unavailable here. The live data keeps running.'};if(window.THREE){try{build()}catch(err){console.error(err);fail()}}else fail()}
+if(G){
+  const cv=$('#cv'),ptr=new Map();let moved=0;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0});
+  cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(ptr.size===1){th-=dx*.006;ph=clamp(ph-dy*.005,.35,1.38);moved+=Math.abs(dx)+Math.abs(dy)}
+    else{const [a,b]=[...ptr.values()],before=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const after2=Math.hypot(a.x-b.x,a.y-b.y);if(after2>0)rad=clamp(rad*before/after2,16,95);moved+=10}
+    p.x=e.clientX;p.y=e.clientY;place()});
+  const up=e=>{if(ptr.has(e.pointerId)&&ptr.size===1&&moved<6)pickAt(e);ptr.delete(e.pointerId)};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
+  cv.addEventListener('wheel',e=>{e.preventDefault();rad=clamp(rad*(1+e.deltaY*.001),16,95);place()},{passive:false});
+  const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+  function pickAt(e){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);
+    for(const h of ray.intersectObjects(scene.children,true)){let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){openD(o.userData.zone,o.userData.rep);return}}}
+  const ro=new ResizeObserver(()=>{if($('#stage').clientWidth<600&&rad===46)rad=62;size()});ro.observe($('#stage'));
+}
+const cro=new ResizeObserver(()=>charts());cro.observe($('#rev'));
+let last=performance.now(),acc=0,uiT=1,chT=1;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const sd=dt*S.speed;
+  if(S.speed){acc+=sd*SIMRATE;while(acc>=1){acc--;S.T++;minute()}step(sd)}
+  if(G){const tt=now/1000;REPS.forEach(r=>{r.p.position.y=Math.sin(tt*2+r.x)*.03;const k=r.busy?1.15+Math.sin(tt*8)*.12:1;r.ring.scale.set(k,k,k)});R.render(scene,cam);tags()}
+  if((uiT+=dt)>.25){uiT=0;ui()}if((chT+=dt)>1){chT=0;charts()}
+  requestAnimationFrame(frame)}
+ui();charts();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
