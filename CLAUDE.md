@@ -15,11 +15,14 @@ Each section has its own `<style>` block right before its markup:
 3. `#flow`: interactive "raw data to plain-English answer" demo. Stages are the `ST` array, connectors `W` (SVG wires drawn from element positions), sample questions `Q` (scripted DAX, result rows and answer; labelled as sample data). Auto-runs the first question when scrolled into view.
 4. `#work`: what Robert does at work (four areas, each with an inline SVG illustration styled by the `.il` classes, using the site colors)
 5. `#reports`: embedded Power BI publish-to-web reports (data in the `reports` array)
-6. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), written in HTML. More projects may be added later.
+6. `#projects`: Settle showcase (artwork `assets/settle-hero.webp` + UI screenshot `assets/settle-ui.jpg`), then the Ridgeline Cycle Co. bike shop (`#bikeshop`): a poster with a "Start the live store" button that swaps in an iframe of `/bikeshop/` (JS under `/* Bike shop demo */`), so Three.js only loads on request.
 7. `#about` (headshot `assets/robert.jpg`, a cartoon placeholder)
 8. `#contact` (robert.j.engstrom@outlook.com)
 
 Power BI report data lives in the `reports` JS array near the bottom.
+
+## /bikeshop/
+`bikeshop/index.html` is a separate, self-contained page: a simulated bike shop (Three.js r128 from cdnjs for the 3D store, plain JS for the simulation, SVG charts). Master data is the `SKU` and `REPS` arrays; `minute()` drives the simulation; `VIEWS` holds the drill-in panels. It has its own look (Barlow fonts) and is the one page allowed a dependency.
 
 ## Conventions
 - Colors are CSS variables in `:root` using `light-dark()`. The page supports light and dark.
