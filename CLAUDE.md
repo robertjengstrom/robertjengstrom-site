@@ -36,4 +36,4 @@ Power BI report data lives in the `reports` JS array near the bottom.
 - `robots.txt`, `sitemap.xml` (update `lastmod` and add new pages), `404.html`.
 - `vercel.json`: 7-day cache on `/assets/*` (give a changed image a new filename so visitors get it at once).
 - The Power BI iframe only gets its `src` when `#reports` is within 600px of the screen (`pbiReady`).
-
+- Vercel Web Analytics and Speed Insights: the two `/_vercel/.../script.js` tags before `</body>` on index.html and bikeshop/index.html. Both must also be switched on in the Vercel project (Analytics and Speed Insights tabs). No cookies, so no consent banner is needed.

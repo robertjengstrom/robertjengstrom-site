@@ -562,5 +562,7 @@ con.innerHTML=`<h3>Pick a question to start</h3><p>You'll see the question trave
 const fio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){fio.disconnect();if(run===0)ask(0);}},{threshold:.45});fio.observe(document.getElementById('flow'));
 }
 </script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>
